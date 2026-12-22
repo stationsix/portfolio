@@ -232,6 +232,7 @@
     .feature .note { font-size: 0.88rem; color: var(--muted); }
     .feature.plain { box-shadow: var(--shadow); }
     .feature.plain::before { content: none; }
+    .feature + .feature { margin-top: 16px; }
 
     /* ---------- Workbench ---------- */
     .bench { grid-template-columns: repeat(4, 1fr); }
@@ -264,6 +265,12 @@
     #path-svg.has-active .dim { opacity: 0.1; }
     #path-svg.has-active .on .thread { stroke-width: 4.5; opacity: 1; }
     .path-hint { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .stack-head { margin: 32px 0 16px; }
+    .stack-head h3 { font-size: 1.25rem; font-weight: 700; }
+    .stack-head p { margin: 8px 0 0; max-width: 40rem; color: var(--ink-2); }
+    .stack .card .tools { flex: none; font-weight: 600; color: var(--ink); }
+    .stack .card .aside { margin-top: 6px; font-size: 0.88rem; }
+    .stack .card .eyebrow { margin-bottom: 6px; }
     .card.flash { animation: flash 1.4s ease; }
     @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.45), var(--shadow-lg); } }
 
@@ -364,6 +371,16 @@
           <div class="meta"><span class="tag">Visit the site</span><span class="go">↗</span></div>
         </div>
       </a>
+      <a id="card-applied-reader" class="card has-shot feature plain" href="https://theappliedreader.ai" target="_blank" rel="noopener">
+        <div class="shot"><img src="img/shots/applied-reader.jpg" alt="The Applied Reader homepage in dark mode, with the headline 365 essential business books, each turned into prompts for your AI" width="800" height="500" loading="lazy"></div>
+        <div class="body">
+          <p class="eyebrow">theappliedreader.ai</p>
+          <div class="title-row"><span class="ico"><i data-lucide="book-open"></i></span><h3>The Applied Reader</h3></div>
+          <p>A growing library of 365 essential business books, summarized by AI and turned into prompts you can paste into your own assistant. Every key concept is tagged Transcends, Evolves or Expires for the AI era.</p>
+          <p>Under the hood it's an Astro site on Cloudflare, with Google sign-in and a Supabase database so readers can keep a shelf of their own. (It's the most involved thing I've built so far, and the full stack is laid out under Path to production.)</p>
+          <div class="meta"><span class="tag">Visit the site</span><span class="go">↗</span></div>
+        </div>
+      </a>
     </section>
 
     <section class="container section" id="made">
@@ -432,11 +449,24 @@
         <h2>How ideas reach production</h2>
         <p>Every project here follows a thread: which AI tool it started in, where I worked on it, where the code lives, what builds it (sometimes nothing), where it's hosted, and finally a URL you can open.</p>
         <p>These days every change goes through a pull request, and I check it on a local preview before it merges. StationSixADV goes a step further: GitHub Actions builds it with Eleventy, and Azure spins up a preview copy of the site for each pull request before the merge to main publishes it to Azure Static Web Apps, with the stationsixadv.com domain run through Cloudflare.</p>
+        <p>The Applied Reader is the first one here with reader accounts, plus a database to hold them. Cloudflare builds it with Astro, gives each pull request its own preview address, and publishes every merge to main.</p>
       </div>
       <div class="path-wrap">
-        <p class="path-count"><b id="path-total">6</b> shipped</p>
-        <svg id="path-svg" viewBox="0 0 940 410" role="group" aria-label="Each project's path from the AI tool it started in to its live site"></svg>
+        <p class="path-count"><b id="path-total">8</b> shipped</p>
+        <svg id="path-svg" viewBox="0 0 940 464" role="group" aria-label="Each project's path from the AI tool it started in to its live site"></svg>
         <p class="path-hint">Hover or focus a thread to isolate it. Click to jump to its card.</p>
+      </div>
+      <div class="stack-head">
+        <h3>What's behind The Applied Reader</h3>
+        <p>A thread on the chart only shows the route. This one has more moving parts than the others, so here is what each piece does.</p>
+      </div>
+      <div class="grid stack">
+        <div class="card"><p class="eyebrow">Written with</p><p class="tools">Claude, Claude&nbsp;Code</p><p class="aside">Claude drafts each summary and a separate review pass checks it against outside sources. I approve the book list for every batch.</p></div>
+        <div class="card"><p class="eyebrow">Built with</p><p class="tools">Astro, TypeScript, Markdown</p><p class="aside">Each book is one Markdown file, and the build fails if a summary breaks the template.</p></div>
+        <div class="card"><p class="eyebrow">Hosted on</p><p class="tools">Cloudflare Workers</p><p class="aside">Cloudflare also handles the domains, and two .com addresses redirect to the .ai.</p></div>
+        <div class="card"><p class="eyebrow">Accounts and data</p><p class="tools">Supabase (Postgres), Google sign-in</p><p class="aside">There are no passwords to store, and row-level security keeps each reader's shelf private to them.</p></div>
+        <div class="card"><p class="eyebrow">Automated with</p><p class="tools">GitHub&nbsp;Actions</p><p class="aside">It runs privacy tests on a throwaway database when the schema changes, and syncs the book list to Supabase after a merge.</p></div>
+        <div class="card"><p class="eyebrow">Quality checked by</p><p class="tools">Node scripts, a scoring rubric</p><p class="aside">A script checks quotes, sources and length, then Claude scores each new summary blind against the rubric.</p></div>
       </div>
     </section>
 
@@ -447,8 +477,8 @@
       </div>
       <div class="grid bench">
         <div class="card"><p class="eyebrow">Building with</p><p class="tools">Claude&nbsp;Code, Codex, VS&nbsp;Code, GitHub</p></div>
-        <div class="card"><p class="eyebrow">Made from</p><p class="tools">React, Flask, Leaflet, Eleventy</p></div>
-        <div class="card"><p class="eyebrow">Hosted on</p><p class="tools">GitHub&nbsp;Pages, Render, Azure&nbsp;Static&nbsp;Web&nbsp;Apps</p></div>
+        <div class="card"><p class="eyebrow">Made from</p><p class="tools">React, Flask, Leaflet, Eleventy, Astro, Supabase</p></div>
+        <div class="card"><p class="eyebrow">Hosted on</p><p class="tools">GitHub&nbsp;Pages, Render, Azure&nbsp;Static&nbsp;Web&nbsp;Apps, Cloudflare</p></div>
         <div class="card"><p class="eyebrow">Automating with</p><p class="tools">Make</p><p class="aside">n8n is on my radar.</p></div>
       </div>
     </section>
@@ -471,6 +501,7 @@
       const projects = [
         { id: "icebreaker", color: "#6366f1", live: "Icebreaker Map",  path: ["Claude", "Terminal", "GitHub (public)", "Node + Express", "Render"] },
         { id: "stationsixadv", color: "#dc5a32", live: "StationSixADV", path: ["Claude", "Terminal", "GitHub (public)", "Eleventy + Actions", "Azure Static Web Apps"] },
+        { id: "applied-reader", color: "#65a30d", live: "The Applied Reader", path: ["Claude", "Claude Code", "GitHub (private)", "Astro + Cloudflare", "Cloudflare Workers"] },
         { id: "fred",       color: "#ec4899", live: "Find Fred",       path: ["Claude", "Terminal", "GitHub (public)", "None (static)", "GitHub Pages"] },
         { id: "timeline",   color: "#8b5cf6", live: "AI History",      path: ["Copilot", "VS Code", "GitHub (public)", "None (static)", "GitHub Pages"] },
         { id: "era",        color: "#0ea5e9", live: "AI Era Journey",  path: ["Copilot", "VS Code", "GitHub (public)", "None (static)", "GitHub Pages"] },
