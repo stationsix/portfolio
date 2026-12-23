@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#6366f1">
   <title>AI Memory Game · Joe Neill</title>
-  <meta name="description" content="A card-matching game for learning AI terms, people and milestones, from Ada Lovelace to the frontier models of 2026.">
+  <meta name="description" content="A memory game for learning AI terms, people and milestones, from Ada Lovelace to the frontier models of 2026. Every match reveals a fact.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -173,6 +173,36 @@
     .card.miss .front { border-color: var(--bad); animation: shake 0.35s ease; }
     @keyframes shake { 0%,100% { translate: 0; } 25% { translate: -4px; } 75% { translate: 4px; } }
 
+    /* ---------- Term <-> meaning ---------- */
+    .connect { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; max-width: 900px; margin: 0 auto; align-items: start; }
+    .col-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+    .terms, .means { display: grid; gap: 10px; }
+    .terms { position: sticky; top: 12px; }
+    .term-chip {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; cursor: grab;
+      border: 1.5px solid var(--line); border-left: 5px solid var(--deck); background: var(--surface); box-shadow: var(--shadow);
+      font-weight: 700; font-size: 0.95rem; text-align: left; touch-action: none; user-select: none; -webkit-user-select: none;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    }
+    .term-chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .term-chip .icon { font-size: 1.4rem; line-height: 1; }
+    .term-chip.selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3), var(--shadow); }
+    .term-chip.dragging { opacity: 0.35; }
+    .term-chip.ghost { position: fixed; z-index: 50; pointer-events: none; cursor: grabbing; width: auto; max-width: 320px; opacity: 0.95; transform: rotate(-2deg) scale(1.03); box-shadow: var(--shadow-lg); }
+    .term-chip.placed { cursor: default; box-shadow: none; border-color: var(--good); border-left-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); padding: 8px 12px; font-size: 0.9rem; }
+    .term-chip.placed:hover { transform: none; }
+    .terms .done-note { color: var(--muted); font-size: 0.9rem; padding: 10px 2px; }
+    .mean {
+      display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+      border: 1.5px dashed color-mix(in srgb, var(--deck) 45%, var(--line)); background: color-mix(in srgb, var(--deck) 6%, var(--surface));
+      font-size: 0.92rem; line-height: 1.4; color: var(--ink-2); transition: border-color 0.12s, background 0.12s, transform 0.12s;
+    }
+    .mean .slot:empty { display: none; }
+    .mean .slot { margin-bottom: 8px; }
+    .mean.over, .connect.picking .mean:not(.matched):hover { border-style: solid; border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); transform: scale(1.01); }
+    .mean.matched { cursor: default; border-style: solid; border-color: var(--good); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
+    .mean.miss { border-style: solid; border-color: var(--bad); animation: shake 0.35s ease; }
+
     /* ---------- Fact strip ---------- */
     .fact {
       display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin: 18px auto 0; max-width: 900px;
@@ -241,7 +271,10 @@
 
     @media (max-width: 640px) {
       .board { gap: 8px; }
-      .board.learn { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .connect { gap: 10px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+      .term-chip { padding: 10px; gap: 6px; font-size: 0.82rem; }
+      .term-chip .icon { font-size: 1.1rem; }
+      .mean { padding: 10px; font-size: 0.8rem; }
       .card { aspect-ratio: 3 / 4; min-height: 0; }
       .front { padding: 8px 6px; }
       .front .sub { display: none; }
@@ -274,7 +307,7 @@
       <div>
         <p class="eyebrow">Play &amp; learn</p>
         <h1><span class="grad-text">AI Memory Game</span></h1>
-        <p class="lede">Flip cards to match AI terms, people and milestones with what they mean. Every match teaches you something new and adds the card to your glossary.</p>
+        <p class="lede">Flip cards to find matching pairs of AI terms, people and milestones, or drag each term onto what it means. Every match reveals a fact and adds the card to your glossary.</p>
       </div>
       <div class="progress-pill" title="Cards you've matched at least once">
         <span>Collected <strong id="found-count">0</strong> of <strong id="total-count">0</strong></span>
@@ -297,8 +330,8 @@
           <div class="setup-row">
             <span class="label">Mode</span>
             <div class="seg" id="mode-seg">
-              <button type="button" data-mode="learn" aria-pressed="true">Term ↔ meaning</button>
-              <button type="button" data-mode="classic" aria-pressed="false">Matching pairs</button>
+              <button type="button" data-mode="classic" aria-pressed="true">Matching pairs</button>
+              <button type="button" data-mode="connect" aria-pressed="false">Term ↔ meaning</button>
             </div>
             <span class="label" style="min-width:auto">Size</span>
             <div class="seg" id="size-seg">
@@ -324,6 +357,16 @@
         </div>
 
         <div class="board" id="board" aria-label="Game board"></div>
+        <div class="connect" id="connect" hidden>
+          <div class="col">
+            <p class="col-title">Terms</p>
+            <div class="terms" id="terms" aria-label="Terms to place"></div>
+          </div>
+          <div class="col">
+            <p class="col-title">Meanings</p>
+            <div class="means" id="means" aria-label="Meanings"></div>
+          </div>
+        </div>
         <div id="fact-slot"></div>
         <div class="sr-only" aria-live="polite" id="announce"></div>
       </section>
@@ -616,7 +659,7 @@
 
     // ---------- Saved progress (per browser) ----------
     const store = (() => {
-      let data = { found: [], best: {}, deck: "basics", mode: "learn", size: 6 };
+      let data = { found: [], best: {}, deck: "basics", mode: "classic", size: 6 };
       try { data = { ...data, ...(JSON.parse(localStorage.getItem(STORE_KEY)) || {}) }; } catch (e) {}
       return {
         data,
@@ -627,7 +670,7 @@
 
     const state = {
       deck: deckById[store.data.deck] ? store.data.deck : "basics",
-      mode: store.data.mode === "classic" ? "classic" : "learn",
+      mode: store.data.mode === "connect" ? "connect" : "classic",
       size: [4, 6, 8].includes(store.data.size) ? store.data.size : 6,
       cards: [], up: [], matched: new Set(), moves: 0, lock: false,
       startedAt: null, elapsed: 0, timer: null, roundConcepts: [], matchOrder: []
@@ -658,9 +701,9 @@
     function renderSegs() {
       document.querySelectorAll("#mode-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
       document.querySelectorAll("#size-seg button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.size) === state.size)));
-      $("#mode-hint").textContent = state.mode === "learn"
-        ? "Match each term with the card that explains it. Harder, and the best way to learn."
-        : "Find two identical cards. A gentler warm-up that still teaches a fact with every match.";
+      $("#mode-hint").textContent = state.mode === "connect"
+        ? "Every card is face up. Drag each term onto its meaning (or tap a term, then a meaning). Correct matches stick."
+        : "Classic memory: flip two cards at a time to find identical pairs. Each match reveals a fact.";
     }
     function persistPrefs() { Object.assign(store.data, { deck: state.deck, mode: state.mode, size: state.size }); store.save(); }
 
@@ -693,14 +736,13 @@
       state.roundConcepts = pickConcepts();
       const cards = [];
       state.roundConcepts.forEach(c => {
-        if (state.mode === "learn") {
-          cards.push({ uid: `${c.id}-t`, cid: c.id, kind: "term" }, { uid: `${c.id}-d`, cid: c.id, kind: "def" });
-        } else {
-          cards.push({ uid: `${c.id}-a`, cid: c.id, kind: "twin" }, { uid: `${c.id}-b`, cid: c.id, kind: "twin" });
-        }
+        cards.push({ uid: `${c.id}-a`, cid: c.id, kind: "twin" }, { uid: `${c.id}-b`, cid: c.id, kind: "twin" });
       });
-      Object.assign(state, { cards: shuffle(cards), up: [], matched: new Set(), moves: 0, lock: false, startedAt: null, elapsed: 0, matchOrder: [] });
-      renderBoard();
+      Object.assign(state, { cards: shuffle(cards), up: [], matched: new Set(), moves: 0, lock: false, startedAt: null, elapsed: 0, matchOrder: [], picked: null });
+      const connect = state.mode === "connect";
+      $("#board").hidden = connect;
+      $("#connect").hidden = !connect;
+      if (connect) renderConnect(); else renderBoard();
       renderHud();
       renderFact(null);
       announce(`New game: ${deckById[state.deck].name}, ${state.size} pairs.`);
@@ -708,10 +750,7 @@
 
     function cardFace(card) {
       const c = byId[card.cid];
-      if (card.kind === "def") {
-        return `<div class="face front def"><span class="kind">Means…</span><span class="text">${esc(c.def)}</span></div>`;
-      }
-      const sub = card.kind === "twin" ? `<span class="sub">${esc(c.def)}</span>` : "";
+      const sub = `<span class="sub">${esc(c.def)}</span>`;
       return `<div class="face front"><span class="icon" aria-hidden="true">${c.icon}</span><span class="term">${esc(c.term)}</span>${sub}</div>`;
     }
 
@@ -732,7 +771,7 @@
     function cardEl(uid) { return document.querySelector(`.card[data-uid="${uid}"]`); }
     function labelFor(card) {
       const c = byId[card.cid];
-      return card.kind === "def" ? `Meaning: ${c.def}` : c.term;
+      return c.term;
     }
     function setUp(card, up) {
       const el = cardEl(card.uid);
@@ -758,16 +797,9 @@
       if (a.cid === b.cid) {
         setTimeout(() => {
           state.matched.add(a.cid);
-          state.matchOrder.push(a.cid);
           [a, b].forEach(c => { cardEl(c.uid).classList.add("matched"); setUp(c, true); });
           state.up = []; state.lock = false;
-          const isNew = !found.has(a.cid);
-          found.add(a.cid); store.data.found = [...found]; store.save();
-          renderFact(byId[a.cid], isNew);
-          renderProgress();
-          announce(`Match: ${byId[a.cid].term}. ${byId[a.cid].fact}`);
-          renderHud();
-          if (state.matched.size === state.roundConcepts.length) finish();
+          recordMatch(a.cid);
         }, reduceMotion ? 150 : 420);
       } else {
         announce(`No match. ${labelFor(b)}.`);
@@ -779,6 +811,140 @@
       }
       renderHud();
     }
+
+    function recordMatch(cid) {
+      state.matched.add(cid);
+      state.matchOrder.push(cid);
+      const isNew = !found.has(cid);
+      found.add(cid); store.data.found = [...found]; store.save();
+      renderFact(byId[cid], isNew);
+      renderProgress();
+      announce(`Match: ${byId[cid].term}. ${byId[cid].fact}`);
+      renderHud();
+      if (state.matched.size === state.roundConcepts.length) finish();
+    }
+
+    // ---------- Term <-> meaning (drag to connect) ----------
+    function renderConnect() {
+      const termsHtml = shuffle(state.roundConcepts).map(c => {
+        const deck = deckById[c.deck];
+        return `<button type="button" class="term-chip" data-cid="${c.id}" style="--deck:${deck.color}" aria-label="${esc(c.term)}. Drag onto its meaning, or press to select.">
+          <span class="icon" aria-hidden="true">${c.icon}</span><span>${esc(c.term)}</span></button>`;
+      }).join("");
+      const meansHtml = shuffle(state.roundConcepts).map(c => {
+        const deck = deckById[c.deck];
+        return `<button type="button" class="mean" data-cid="${c.id}" style="--deck:${deck.color}" aria-label="Meaning: ${esc(c.def)}">
+          <div class="slot"></div><span class="txt">${esc(c.def)}</span></button>`;
+      }).join("");
+      $("#terms").innerHTML = termsHtml;
+      $("#means").innerHTML = meansHtml;
+      $("#connect").classList.remove("picking");
+    }
+
+    function selectTerm(chip) {
+      document.querySelectorAll(".term-chip.selected").forEach(el => el.classList.remove("selected"));
+      state.picked = chip ? Number(chip.dataset.cid) : null;
+      if (chip) { chip.classList.add("selected"); announce(`${byId[state.picked].term} selected. Now choose its meaning.`); }
+      $("#connect").classList.toggle("picking", !!chip);
+    }
+
+    function tryConnect(termCid, meanEl) {
+      if (!meanEl || meanEl.classList.contains("matched") || state.lock) return;
+      if (!state.startedAt) startClock();
+      state.moves++;
+      const meanCid = Number(meanEl.dataset.cid);
+      const chip = document.querySelector(`.term-chip[data-cid="${termCid}"]`);
+      if (meanCid === termCid) {
+        // Swap the button for a static label so the meaning (a button) never contains another button.
+        const placed = document.createElement("span");
+        placed.className = "term-chip placed";
+        placed.style.cssText = chip.style.cssText;
+        placed.innerHTML = chip.innerHTML;
+        chip.remove();
+        meanEl.querySelector(".slot").appendChild(placed);
+        meanEl.classList.add("matched");
+        meanEl.setAttribute("aria-label", `${byId[termCid].term}: ${byId[termCid].def}. Matched.`);
+        selectTerm(null);
+        if (!document.querySelector("#terms .term-chip")) $("#terms").innerHTML = `<p class="done-note">All terms placed.</p>`;
+        recordMatch(termCid);
+      } else {
+        chip.classList.remove("dragging");
+        meanEl.classList.add("miss");
+        setTimeout(() => meanEl.classList.remove("miss"), 400);
+        announce(`Not quite. ${byId[termCid].term} doesn't mean that.`);
+        renderHud();
+      }
+    }
+
+    // Pointer-based drag (works for mouse, touch and pen); a press without movement selects instead.
+    (() => {
+      let drag = null;
+      const meanAt = (x, y) => document.elementFromPoint(x, y)?.closest(".mean:not(.matched)");
+      const updateOver = () => {
+        const over = meanAt(drag.cx, drag.cy);
+        if (over !== drag.over) { drag.over?.classList.remove("over"); over?.classList.add("over"); drag.over = over; }
+      };
+      // Scroll the page while a dragged term is held near the top or bottom edge.
+      const autoScroll = () => {
+        if (!drag || !drag.moved) return;
+        const edge = 70, y = drag.cy, h = window.innerHeight;
+        const speed = y < edge ? -(edge - y) / 4 : y > h - edge ? (y - (h - edge)) / 4 : 0;
+        if (speed) { window.scrollBy(0, speed); updateOver(); }
+        drag.raf = requestAnimationFrame(autoScroll);
+      };
+      $("#terms").addEventListener("pointerdown", e => {
+        const chip = e.target.closest(".term-chip:not(.placed)"); if (!chip || e.button > 0) return;
+        drag = { chip, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, ghost: null, over: null, id: e.pointerId, raf: 0 };
+        chip.setPointerCapture(e.pointerId);
+      });
+      $("#terms").addEventListener("pointermove", e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          const r = drag.chip.getBoundingClientRect();
+          drag.offX = drag.x - r.left; drag.offY = drag.y - r.top;
+          drag.ghost = drag.chip.cloneNode(true);
+          drag.ghost.classList.add("ghost"); drag.ghost.classList.remove("selected");
+          drag.ghost.style.width = `${r.width}px`;
+          document.body.appendChild(drag.ghost);
+          drag.chip.classList.add("dragging");
+          selectTerm(null);
+          drag.raf = requestAnimationFrame(autoScroll);
+        }
+        drag.cx = e.clientX; drag.cy = e.clientY;
+        drag.ghost.style.left = `${e.clientX - drag.offX}px`;
+        drag.ghost.style.top = `${e.clientY - drag.offY}px`;
+        updateOver();
+      });
+      const end = e => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const d = drag; drag = null;
+        cancelAnimationFrame(d.raf);
+        d.ghost?.remove();
+        d.over?.classList.remove("over");
+        d.chip.classList.remove("dragging");
+        if (!d.moved) {
+          selectTerm(state.picked === Number(d.chip.dataset.cid) ? null : d.chip);
+          return;
+        }
+        if (e.type === "pointerup") tryConnect(Number(d.chip.dataset.cid), meanAt(e.clientX, e.clientY));
+      };
+      $("#terms").addEventListener("pointerup", end);
+      $("#terms").addEventListener("pointercancel", end);
+      // Keyboard: Enter/Space on a term selects it.
+      $("#terms").addEventListener("keydown", e => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const chip = e.target.closest(".term-chip:not(.placed)"); if (!chip) return;
+        e.preventDefault();
+        selectTerm(state.picked === Number(chip.dataset.cid) ? null : chip);
+      });
+      $("#means").addEventListener("click", e => {
+        const m = e.target.closest(".mean"); if (!m || state.picked == null) return;
+        tryConnect(state.picked, m);
+      });
+    })();
 
     function startClock() {
       state.startedAt = Date.now();
@@ -858,8 +1024,8 @@
           <p class="meta">${state.moves} moves in ${fmt(time)}. A perfect round is ${pairs} moves.</p>
           ${improved ? `<span class="newbest">New personal best</span>` : ""}
         </div>
-        <p class="section-title">Quick check</p>
-        <div class="quiz" id="quiz"></div>
+        <p class="section-title">Test yourself <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></p>
+        <div class="quiz" id="quiz"><div class="q" style="margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Want a quick 3-question check on this round's cards?</span><button class="btn" type="button" id="quiz-start">Start quiz</button></div></div>
         <p class="section-title">What you matched</p>
         <ul class="recap">${recap}</ul>
         <div class="actions">
@@ -892,7 +1058,7 @@
           next.addEventListener("click", () => { qi++; renderQ(); });
         }));
       };
-      renderQ();
+      dlg.querySelector("#quiz-start").addEventListener("click", renderQ);
 
       dlg.querySelector(".actions").addEventListener("click", e => {
         const act = e.target.closest("[data-act]")?.dataset.act; if (!act) return;
