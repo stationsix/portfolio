@@ -8,290 +8,305 @@
   <meta name="description" content="A memory game for learning AI terms, people and milestones, from Ada Lovelace to the frontier models of 2026. Every match reveals a fact.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f7f7fd;
-      --surface: #ffffff;
-      --surface-2: #f3f3fb;
-      --ink: #0f1226;
-      --ink-2: #4b5170;
-      --muted: #7a7f9c;
-      --line: rgba(15, 18, 38, 0.1);
+      --bg: #f6f4ff;
+      --paper: #fffdf8;
+      --paper-2: #f3f0fb;
+      --ink: #17153a;
+      --ink-2: #4a4870;
+      --muted: #7d7aa3;
+      --edge: #17153a;          /* outlines */
+      --hard: #17153a;          /* hard offset shadow */
+      --rule: rgba(23, 21, 58, 0.07);
       --brand: #6366f1;
-      --brand-2: #8b5cf6;
-      --good: #10b981;
-      --bad: #ef4444;
-      --grad: linear-gradient(135deg, #6366f1 0%, #8b5cf6 55%, #ec4899 100%);
-      --radius: 16px;
-      --shadow: 0 10px 28px -12px rgba(60, 50, 160, 0.3), 0 2px 6px rgba(15, 18, 38, 0.06);
-      --shadow-lg: 0 30px 70px -24px rgba(60, 50, 160, 0.45), 0 8px 20px -8px rgba(15, 18, 38, 0.12);
-      --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      --grad: linear-gradient(120deg, #3b82f6 0%, #6366f1 30%, #9333ea 60%, #ec4899 100%);
+      --display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+      --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --deck: #6366f1;
+      --r: 14px;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #0c0e1d;
-        --surface: #161a2e;
-        --surface-2: #1d2238;
-        --ink: #eef0ff;
-        --ink-2: #b6bbd8;
-        --muted: #868cab;
-        --line: rgba(255, 255, 255, 0.1);
-        --shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
-        --shadow-lg: 0 30px 70px -24px rgba(0, 0, 0, 0.75), 0 8px 20px -8px rgba(0, 0, 0, 0.4);
+        --bg: #0f0e22;
+        --paper: #1b1a36;
+        --paper-2: #232146;
+        --ink: #f1efff;
+        --ink-2: #c3c0e6;
+        --muted: #8f8cb8;
+        --edge: #d8d5ff;
+        --hard: #05040f;
+        --rule: rgba(255, 255, 255, 0.06);
       }
     }
 
     * { box-sizing: border-box; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--ink);
-      font: 16px/1.55 var(--font);
-      -webkit-font-smoothing: antialiased;
+      margin: 0; min-height: 100vh; color: var(--ink); font: 16px/1.55 var(--font); -webkit-font-smoothing: antialiased;
       background:
-        radial-gradient(900px 520px at 88% -8%, rgba(139, 92, 246, 0.18), transparent 60%),
-        radial-gradient(720px 500px at -8% 6%, rgba(99, 102, 241, 0.14), transparent 60%),
-        radial-gradient(640px 420px at 55% 112%, rgba(236, 72, 153, 0.1), transparent 60%),
+        radial-gradient(circle at 1px 1px, var(--rule) 1.2px, transparent 1.4px) 0 0 / 22px 22px,
+        radial-gradient(900px 520px at 90% -10%, rgba(147, 51, 234, 0.14), transparent 60%),
+        radial-gradient(760px 520px at -10% 0%, rgba(59, 130, 246, 0.12), transparent 60%),
         var(--bg);
-      background-attachment: fixed;
     }
-    h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; }
+    h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.08; letter-spacing: -0.02em; }
     p { margin: 0 0 10px; }
     button { font: inherit; color: inherit; }
-    :focus-visible { outline: 3px solid rgba(99, 102, 241, 0.55); outline-offset: 2px; }
     [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px; }
 
-    /* ---------- Top bar ---------- */
-    .topnav { display: flex; align-items: center; gap: 10px; padding: 18px 0 8px; font-size: 0.88rem; }
-    .topnav a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
+    /* Shared "sticker" look: ink outline + hard offset shadow */
+    .ink { border: 2px solid var(--edge); box-shadow: 4px 4px 0 var(--hard); }
+
+    /* ---------- Top ---------- */
+    .topnav { display: flex; align-items: center; gap: 10px; padding: 18px 0 6px; font-size: 0.88rem; }
+    .topnav a { color: var(--ink-2); text-decoration: none; font-weight: 600; }
     .topnav a:hover { color: var(--brand); }
-    .topnav .sep { color: var(--line); }
-    .topnav .owner { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-2); }
+    .topnav .sep { color: var(--muted); }
+    .topnav .owner { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 
-    /* ---------- Hero ---------- */
-    .hero { padding: 26px 0 18px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
-    .eyebrow { margin: 0 0 8px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-2); }
-    .hero h1 { font-size: clamp(2rem, 5vw, 2.9rem); font-weight: 800; }
-    .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero .lede { margin-top: 10px; max-width: 560px; color: var(--ink-2); }
-    .progress-pill {
-      display: inline-flex; align-items: center; gap: 12px; padding: 10px 14px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); font-size: 0.88rem; color: var(--ink-2);
+    .hero { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; padding: 26px 0 22px; }
+    .hero h1 { font-size: clamp(2.4rem, 6vw, 3.8rem); font-weight: 800; }
+    .hero h1 .grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero .lede { margin-top: 12px; max-width: 600px; color: var(--ink-2); font-size: 1.02rem; }
+    .collect {
+      display: grid; gap: 6px; min-width: 210px; padding: 12px 14px; border-radius: var(--r); background: var(--paper);
+      transform: rotate(1.5deg);
     }
-    .progress-pill strong { color: var(--ink); }
-    .bar { width: 120px; height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
-    .bar > i { display: block; height: 100%; background: var(--grad); border-radius: 99px; transition: width 0.4s ease; }
+    .collect .k { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .collect .v { font-family: var(--display); font-size: 1.6rem; font-weight: 800; line-height: 1; }
+    .collect .v small { font-size: 0.95rem; color: var(--muted); font-weight: 700; }
+    .meter { display: flex; gap: 3px; }
+    .meter i { flex: 1; height: 8px; border-radius: 2px; background: var(--paper-2); border: 1px solid var(--rule); }
+    .meter i.on { background: var(--c); border-color: transparent; }
 
     /* ---------- Tabs ---------- */
-    .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 6px 0 18px; }
-    .tab { border: 0; background: transparent; padding: 8px 16px; border-radius: 9px; cursor: pointer; font-weight: 600; font-size: 0.92rem; color: var(--ink-2); }
-    .tab[aria-selected="true"] { background: var(--grad); color: #fff; box-shadow: 0 6px 16px -8px rgba(99, 102, 241, 0.8); }
+    .tabs { display: flex; gap: 10px; margin: 0 0 18px; }
+    .tab { border: 2px solid var(--edge); background: var(--paper); padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 0.92rem; box-shadow: 3px 3px 0 var(--hard); transition: transform 0.1s, box-shadow 0.1s; }
+    .tab:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--hard); }
+    .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
 
-    /* ---------- Panels ---------- */
-    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 18px; }
-    .setup { display: grid; gap: 14px; margin-bottom: 16px; }
-    .setup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
-    .label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); min-width: 52px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip {
-      --c: var(--brand);
-      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; cursor: pointer;
-      border: 1px solid var(--line); background: var(--surface); font-size: 0.86rem; font-weight: 600; color: var(--ink-2);
-      transition: border-color 0.15s, background 0.15s, color 0.15s;
+    /* ---------- Setup ---------- */
+    .setup { background: var(--paper); border-radius: 20px; padding: 18px; display: grid; gap: 16px; margin-bottom: 18px; grid-template-columns: minmax(0, 1fr); }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); min-width: 52px; }
+    .decks { display: flex; flex-wrap: wrap; gap: 10px; }
+    .deck-btn {
+      --c: var(--brand); display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 7px; border-radius: 999px; cursor: pointer;
+      border: 2px solid var(--edge); background: var(--paper); font-weight: 700; font-size: 0.86rem;
+      box-shadow: 2px 2px 0 var(--hard); transition: transform 0.1s, box-shadow 0.1s;
     }
-    .chip:hover { border-color: var(--c); color: var(--ink); }
-    .chip .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
-    .chip .count { font-weight: 500; color: var(--muted); font-size: 0.78rem; }
-    .chip[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
-    .chip[aria-pressed="true"] .dot { background: #fff; }
-    .chip[aria-pressed="true"] .count { color: rgba(255, 255, 255, 0.85); }
-    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-    .seg button { border: 0; background: var(--surface); padding: 7px 12px; cursor: pointer; font-size: 0.86rem; font-weight: 600; color: var(--ink-2); }
-    .seg button + button { border-left: 1px solid var(--line); }
-    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
-    .hint { font-size: 0.82rem; color: var(--muted); }
+    .deck-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--hard); }
+    .deck-btn .g { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, var(--paper)); font-size: 0.9rem; }
+    .deck-btn .n { font-weight: 600; font-size: 0.75rem; color: var(--muted); }
+    .deck-btn[aria-pressed="true"] { background: var(--c); color: #fff; }
+    .deck-btn[aria-pressed="true"] .g { background: rgba(255, 255, 255, 0.92); }
+    .deck-btn[aria-pressed="true"] .n { color: rgba(255, 255, 255, 0.85); }
+    .seg { display: inline-flex; border: 2px solid var(--edge); border-radius: 12px; overflow: hidden; box-shadow: 2px 2px 0 var(--hard); background: var(--paper); }
+    .seg button { border: 0; background: transparent; padding: 7px 13px; cursor: pointer; font-size: 0.86rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+    .seg button + button { border-left: 2px solid var(--edge); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .seg .lv { font-family: var(--display); font-weight: 800; }
+    .seg .sub { font-weight: 500; font-size: 0.78rem; opacity: 0.75; }
+    .seg .st { font-size: 0.7rem; letter-spacing: 1px; }
+    .hint { font-size: 0.84rem; color: var(--ink-2); margin: 0; }
 
     /* ---------- HUD ---------- */
-    .hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 14px; }
-    .stats { display: flex; flex-wrap: wrap; gap: 8px; }
-    .stat { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
-    .stat b { color: var(--ink); font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 16px; }
+    .stats { display: flex; flex-wrap: wrap; gap: 18px; padding: 8px 16px; border-radius: 12px; background: var(--paper); }
+    .stat { display: grid; line-height: 1.1; }
+    .stat span { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .stat b { font-family: var(--display); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 11px; cursor: pointer;
-      border: 1px solid var(--line); background: var(--surface); font-weight: 600; font-size: 0.9rem; color: var(--ink);
-      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px; border-radius: 12px; cursor: pointer;
+      border: 2px solid var(--edge); background: var(--paper); font-weight: 700; font-size: 0.9rem; box-shadow: 3px 3px 0 var(--hard);
+      transition: transform 0.1s, box-shadow 0.1s;
     }
-    .btn:hover { border-color: var(--brand); transform: translateY(-1px); }
-    .btn.primary { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 10px 22px -10px rgba(99, 102, 241, 0.9); }
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--hard); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--hard); }
+    .btn.primary { background: var(--ink); color: var(--paper); }
     .btn svg { width: 16px; height: 16px; }
 
-    /* ---------- Board ---------- */
-    .board { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto; }
+    /* ---------- Memory board ---------- */
+    .board { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 auto; max-width: 900px; }
     .board.p4 { max-width: 760px; }
-    .board.p6, .board.p8 { max-width: 900px; }
-    .card {
-      position: relative; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1000px;
-      aspect-ratio: 4 / 3; min-height: 112px; border-radius: var(--radius); text-align: center;
-    }
-    .card .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.2,.7,.3,1); border-radius: inherit; }
+    .card { position: relative; border: 0; padding: 0; background: none; cursor: pointer; perspective: 1100px; aspect-ratio: 5 / 4; min-height: 118px; border-radius: var(--r); }
+    .card .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.2,.8,.25,1); border-radius: inherit; }
     .card.up .inner { transform: rotateY(180deg); }
-    .face { position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px; overflow: hidden; }
+    .card:not(.up):hover .inner { transform: translate(-2px, -2px) rotate(-0.6deg); }
+    .face { position: absolute; inset: 0; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; border: 2px solid var(--edge); }
     .back {
-      color: rgba(255, 255, 255, 0.9);
+      display: grid; place-items: center; color: #fff;
       background:
-        radial-gradient(120% 90% at 100% 0%, rgba(255,255,255,0.28), transparent 55%),
-        repeating-linear-gradient(45deg, rgba(255,255,255,0.07) 0 2px, transparent 2px 12px),
-        linear-gradient(150deg, var(--deck), color-mix(in srgb, var(--deck) 55%, #1e1b4b));
-      box-shadow: var(--shadow);
-      transition: box-shadow 0.15s, transform 0.15s;
+        radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.28) 1.6px, transparent 1.8px) 0 0 / 13px 13px,
+        var(--deck);
+      box-shadow: 4px 4px 0 var(--hard);
     }
-    .card:not(.up):hover .back { box-shadow: var(--shadow-lg); }
-    .card:not(.up):hover .inner { transform: translateY(-3px); }
-    .back svg { width: 34%; max-width: 54px; opacity: 0.85; }
-    .back .tag { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.75; }
+    .back .seal { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--paper); border: 2px solid var(--edge); font-size: 1.6rem; box-shadow: 2px 2px 0 var(--hard); }
+    .back .name { position: absolute; left: 10px; bottom: 8px; font-family: var(--display); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+    .back .q { position: absolute; right: 10px; top: 6px; font-family: var(--display); font-weight: 800; font-size: 1.1rem; opacity: 0.75; }
     .front {
-      transform: rotateY(180deg); background: var(--surface); border: 1.5px solid var(--line); box-shadow: var(--shadow);
+      transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 22px 10px 12px;
+      background: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px), var(--paper);
+      box-shadow: 4px 4px 0 var(--deck);
     }
-    .front::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--deck); }
-    .front .icon { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1; margin-bottom: 6px; }
-    .front .term { font-weight: 700; font-size: clamp(0.8rem, 1.8vw, 1rem); line-height: 1.2; }
-    .front.def { background: color-mix(in srgb, var(--deck) 9%, var(--surface)); }
-    .front.def .kind { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--deck); margin-bottom: 4px; }
-    .front.def .text { font-size: clamp(0.72rem, 1.5vw, 0.86rem); line-height: 1.3; color: var(--ink-2); }
-    .front .sub { margin-top: 4px; font-size: 0.72rem; line-height: 1.25; color: var(--muted); }
-    .card.matched .front { border-color: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent), var(--shadow); }
-    .card.matched .front::after {
-      content: "✓"; position: absolute; top: 9px; right: 9px; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--good); color: #fff; font-size: 0.72rem; font-weight: 800; display: grid; place-items: center;
+    .front .meta { position: absolute; top: 6px; left: 9px; right: 9px; display: flex; justify-content: space-between; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .front .icon { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; font-size: clamp(1.05rem, 2.6vw, 1.35rem); background: color-mix(in srgb, var(--deck) 16%, var(--paper)); margin-bottom: 6px; }
+    .front .term { font-family: var(--display); font-weight: 800; font-size: clamp(0.85rem, 1.9vw, 1.08rem); line-height: 1.12; }
+    .front .def { margin-top: 4px; font-size: 0.72rem; line-height: 1.28; color: var(--ink-2); max-width: 94%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .stamp {
+      position: absolute; right: 6px; top: 5px; padding: 1px 7px; border: 2px solid var(--deck); border-radius: 6px; color: var(--deck);
+      font-family: var(--display); font-weight: 800; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-9deg);
+      background: color-mix(in srgb, var(--paper) 80%, transparent); opacity: 0; scale: 1.6; transition: opacity 0.25s, scale 0.25s cubic-bezier(.3,1.6,.5,1);
     }
     .card.matched { cursor: default; }
-    .card.miss .front { border-color: var(--bad); animation: shake 0.35s ease; }
-    @keyframes shake { 0%,100% { translate: 0; } 25% { translate: -4px; } 75% { translate: 4px; } }
+    .card.matched .stamp { opacity: 1; scale: 1; }
+    .card.matched .front .meta span:last-child { visibility: hidden; }
+    .card.miss .inner { animation: wobble 0.4s ease; }
+    @keyframes wobble { 0%,100% { translate: 0; } 25% { translate: -5px; } 75% { translate: 5px; } }
 
     /* ---------- Term <-> meaning ---------- */
-    .connect { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; max-width: 900px; margin: 0 auto; align-items: start; }
-    .col-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
-    .terms, .means { display: grid; gap: 10px; }
-    .terms { position: sticky; top: 12px; }
-    .term-chip {
-      display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px 14px; border-radius: 14px; cursor: grab;
-      border: 1.5px solid var(--line); border-left: 5px solid var(--deck); background: var(--surface); box-shadow: var(--shadow);
-      font-weight: 700; font-size: 0.95rem; text-align: left; touch-action: none; user-select: none; -webkit-user-select: none;
-      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+    .connect { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; max-width: 940px; margin: 0 auto; }
+    .connect-head, .crow { display: grid; grid-template-columns: minmax(0, 5fr) 44px minmax(0, 8fr); align-items: stretch; }
+    .connect-head { margin-bottom: 8px; }
+    .connect-head span { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .crows { display: grid; gap: 12px; }
+    .tcell, .mcell { display: flex; min-height: 64px; }
+    .tile {
+      flex: 1; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; cursor: grab; text-align: left;
+      border: 2px solid var(--edge); background: var(--paper); box-shadow: 3px 3px 0 var(--deck);
+      font-family: var(--display); font-weight: 800; font-size: 1rem; line-height: 1.15; touch-action: none;
+      transition: transform 0.12s, box-shadow 0.12s;
     }
-    .term-chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
-    .term-chip .icon { font-size: 1.4rem; line-height: 1; }
-    .term-chip.selected { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3), var(--shadow); }
-    .term-chip.dragging { opacity: 0.35; }
-    .term-chip.ghost { position: fixed; z-index: 50; pointer-events: none; cursor: grabbing; width: auto; max-width: 320px; opacity: 0.95; transform: rotate(-2deg) scale(1.03); box-shadow: var(--shadow-lg); }
-    .term-chip.placed { cursor: default; box-shadow: none; border-color: var(--good); border-left-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); padding: 8px 12px; font-size: 0.9rem; }
-    .term-chip.placed:hover { transform: none; }
-    .terms .done-note { color: var(--muted); font-size: 0.9rem; padding: 10px 2px; }
+    .tile:hover { transform: translate(-1px, -1px) rotate(-0.8deg); box-shadow: 5px 5px 0 var(--deck); }
+    .tile .icon { display: grid; place-items: center; flex: 0 0 auto; width: 2.1em; height: 2.1em; border-radius: 50%; background: color-mix(in srgb, var(--deck) 16%, var(--paper)); font-size: 1.05rem; }
+    .tile.selected { background: var(--ink); color: var(--paper); }
+    .tile.dragging { opacity: 0.25; }
+    .tile.ghost { position: fixed; z-index: 50; pointer-events: none; cursor: grabbing; transform: rotate(-3deg) scale(1.04); box-shadow: 8px 8px 0 var(--deck); }
+    .tile.locked { cursor: default; box-shadow: none; background: color-mix(in srgb, var(--deck) 12%, var(--paper)); border-color: var(--deck); }
+    .tile.locked:hover { transform: none; }
+    .link { position: relative; }
+    .link::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 0; border-top: 2px dashed var(--muted); opacity: 0.35; }
+    .crow.done .link::before { border-top: 4px solid var(--deck); opacity: 1; height: 0; top: calc(50% - 2px); }
+    .crow.done .link::after { content: "✓"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--deck); color: #fff; font-size: 0.72rem; font-weight: 800; border: 2px solid var(--edge); }
     .mean {
-      display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
-      border: 1.5px dashed color-mix(in srgb, var(--deck) 45%, var(--line)); background: color-mix(in srgb, var(--deck) 6%, var(--surface));
-      font-size: 0.92rem; line-height: 1.4; color: var(--ink-2); transition: border-color 0.12s, background 0.12s, transform 0.12s;
+      flex: 1; display: flex; align-items: center; padding: 10px 14px; border-radius: 12px; cursor: pointer; text-align: left;
+      border: 2px dashed color-mix(in srgb, var(--edge) 45%, transparent); background: color-mix(in srgb, var(--paper) 70%, transparent);
+      font-size: 0.93rem; line-height: 1.38; color: var(--ink-2); transition: background 0.12s, border-color 0.12s, transform 0.12s;
     }
-    .mean .slot:empty { display: none; }
-    .mean .slot { margin-bottom: 8px; }
-    .mean.over, .connect.picking .mean:not(.matched):hover { border-style: solid; border-color: var(--brand); background: color-mix(in srgb, var(--brand) 10%, var(--surface)); transform: scale(1.01); }
-    .mean.matched { cursor: default; border-style: solid; border-color: var(--good); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 18%, transparent); }
-    .mean.miss { border-style: solid; border-color: var(--bad); animation: shake 0.35s ease; }
+    .mean.over, .connect.picking .mean:not(.matched):hover { border-style: solid; border-color: var(--edge); background: var(--paper); transform: translateX(-3px); box-shadow: 3px 3px 0 var(--hard); }
+    .mean.matched { cursor: default; border: 2px solid var(--deck); background: var(--paper); color: var(--ink); }
+    .mean.miss { border-style: solid; border-color: var(--edge); animation: wobble 0.4s ease; }
+    .tslot { flex: 1; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--edge) 22%, transparent); }
 
-    /* ---------- Fact strip ---------- */
-    .fact {
-      display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; margin: 18px auto 0; max-width: 900px;
-      border-left: 5px solid var(--deck); animation: rise 0.35s ease;
+    /* ---------- Fact note ---------- */
+    .note-wrap { max-width: 900px; margin: 26px auto 0; }
+    .note {
+      position: relative; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; padding: 22px 22px 18px; border-radius: 6px;
+      background: repeating-linear-gradient(180deg, transparent 0 27px, var(--rule) 27px 28px), var(--paper);
+      border: 2px solid var(--edge); box-shadow: 5px 5px 0 var(--deck); transform: rotate(-0.4deg); animation: drop 0.35s cubic-bezier(.2,1.4,.4,1);
     }
-    .fact .big { font-size: 2rem; line-height: 1; }
-    .fact h3 { font-size: 1.05rem; margin-bottom: 2px; }
-    .fact .def { color: var(--ink-2); font-size: 0.92rem; margin-bottom: 6px; }
-    .fact .dyk { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--deck); margin-bottom: 2px; }
-    .fact p.f { margin: 0; font-size: 0.95rem; }
-    .fact.empty { border-left-color: var(--line); color: var(--muted); font-size: 0.92rem; display: block; }
-    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .note::before { content: ""; position: absolute; top: -12px; left: 50%; width: 92px; height: 22px; translate: -50% 0; rotate: 2deg; background: color-mix(in srgb, var(--deck) 35%, transparent); border: 1px solid color-mix(in srgb, var(--deck) 50%, transparent); }
+    .note .big { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font-size: 1.8rem; background: color-mix(in srgb, var(--deck) 16%, var(--paper)); border: 2px solid var(--edge); }
+    .note .k { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--deck); margin-bottom: 4px; }
+    .note h3 { font-size: 1.35rem; display: inline; background: linear-gradient(transparent 58%, color-mix(in srgb, var(--deck) 30%, transparent) 58%); }
+    .note .d { color: var(--ink-2); font-size: 0.92rem; margin: 6px 0 8px; }
+    .note .f { margin: 0; font-size: 1rem; }
+    .note.empty { display: block; transform: none; color: var(--ink-2); box-shadow: 4px 4px 0 var(--hard); }
+    .note.empty::before { display: none; }
+    @keyframes drop { from { opacity: 0; transform: translateY(-10px) rotate(-2deg); } to { opacity: 1; transform: rotate(-0.4deg); } }
 
     /* ---------- Dialog ---------- */
-    dialog {
-      width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); border: 0; padding: 0; border-radius: 22px;
-      background: var(--surface); color: var(--ink); box-shadow: var(--shadow-lg);
-    }
-    dialog::backdrop { background: rgba(12, 14, 29, 0.55); backdrop-filter: blur(3px); }
+    dialog { width: min(640px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border-radius: 18px; background: var(--paper); color: var(--ink); border: 2px solid var(--edge); box-shadow: 8px 8px 0 var(--hard); }
+    dialog::backdrop { background: rgba(15, 14, 34, 0.55); backdrop-filter: blur(3px); }
     .dlg { padding: 26px; }
     .dlg-head { text-align: center; }
-    .stars { font-size: 2rem; letter-spacing: 6px; margin: 6px 0; }
-    .stars .off { opacity: 0.2; filter: grayscale(1); }
-    .dlg h2 { font-size: 1.6rem; }
-    .dlg .meta { color: var(--ink-2); font-size: 0.95rem; }
-    .newbest { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 99px; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 0.8rem; }
-    .section-title { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+    .stars { display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; }
+    .stars span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--edge); font-size: 1.3rem; background: #fde68a; box-shadow: 2px 2px 0 var(--hard); }
+    .stars span.off { background: var(--paper-2); filter: grayscale(1); opacity: 0.5; }
+    .dlg h2 { font-size: 1.9rem; }
+    .dlg .meta { color: var(--ink-2); margin-top: 6px; }
+    .newbest { display: inline-block; margin-top: 8px; padding: 2px 10px; border: 2px solid var(--edge); border-radius: 6px; background: #fde68a; color: #17153a; font-weight: 800; font-size: 0.78rem; rotate: -2deg; }
+    .sec { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
     .recap { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .recap li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 9px 12px; border-radius: 12px; background: var(--surface-2); font-size: 0.9rem; }
-    .recap b { display: block; }
-    .recap span { color: var(--ink-2); }
-    .quiz { padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); }
+    .recap li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--edge); font-size: 0.88rem; }
+    .recap .ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--deck) 16%, var(--paper)); }
+    .recap b { font-family: var(--display); display: block; }
+    .recap span.t { color: var(--ink-2); }
+    .quiz { padding: 16px; border-radius: 12px; border: 2px dashed color-mix(in srgb, var(--edge) 40%, transparent); }
     .quiz .q { font-weight: 600; margin-bottom: 12px; }
-    .quiz .q small { display: block; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .quiz .q small { display: block; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .quiz-intro { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .opt { text-align: left; padding: 10px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 600; font-size: 0.9rem; }
-    .opt:hover:not(:disabled) { border-color: var(--brand); }
+    .opt { text-align: left; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--edge); background: var(--paper); cursor: pointer; font-weight: 700; font-size: 0.9rem; box-shadow: 2px 2px 0 var(--hard); }
+    .opt:hover:not(:disabled) { transform: translate(-1px, -1px); }
     .opt:disabled { cursor: default; }
-    .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 14%, var(--surface)); }
-    .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); }
+    .opt.right { background: #bbf7d0; color: #14532d; }
+    .opt.wrong { background: #fecdd3; color: #881337; }
     .quiz .feedback { margin-top: 10px; font-size: 0.88rem; color: var(--ink-2); min-height: 1.3em; }
     .quiz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
 
     /* ---------- Glossary ---------- */
-    .gloss-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
-    .search { flex: 1 1 220px; padding: 9px 14px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.92rem; }
-    .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--ink-2); cursor: pointer; }
-    .deck-block { margin-bottom: 26px; }
-    .deck-block h2 { display: flex; align-items: center; gap: 10px; font-size: 1.15rem; margin-bottom: 4px; }
-    .deck-block h2 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--deck); }
-    .deck-block .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; }
-    .gloss-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-    .entry { position: relative; padding: 14px 14px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--deck); }
-    .entry .t { display: flex; gap: 8px; align-items: center; font-weight: 700; margin-bottom: 4px; }
+    .gloss-tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+    .search { flex: 1 1 220px; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--edge); background: var(--paper); color: var(--ink); font: inherit; font-size: 0.92rem; box-shadow: 3px 3px 0 var(--hard); }
+    .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--ink-2); cursor: pointer; font-weight: 600; }
+    .deck-block { margin: 26px 0 30px; }
+    .deck-block h2 { display: flex; align-items: center; gap: 10px; font-size: 1.45rem; }
+    .deck-block h2 .g { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--deck); border: 2px solid var(--edge); font-size: 1.05rem; }
+    .deck-block h2 .cnt { font-family: var(--font); font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+    .deck-block .sub { color: var(--muted); font-size: 0.86rem; margin: 4px 0 14px; }
+    .lvl { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 14px 0 8px; }
+    .gloss-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .entry { padding: 14px; border-radius: 12px; background: var(--paper); border: 2px solid var(--edge); box-shadow: 3px 3px 0 var(--deck); }
+    .entry .t { display: flex; gap: 10px; align-items: center; font-family: var(--display); font-weight: 800; font-size: 1.02rem; margin-bottom: 6px; }
+    .entry .t .ic { display: grid; place-items: center; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--deck) 16%, var(--paper)); }
     .entry .d { font-size: 0.88rem; color: var(--ink-2); margin: 0 0 6px; }
     .entry details { font-size: 0.86rem; }
-    .entry summary { cursor: pointer; color: var(--deck); font-weight: 600; font-size: 0.8rem; }
+    .entry summary { cursor: pointer; font-weight: 700; font-size: 0.8rem; color: var(--ink); }
     .entry details p { margin: 6px 0 0; }
-    .entry.locked { background: var(--surface-2); border-top-color: var(--line); color: var(--muted); }
-    .entry.locked .t { color: var(--muted); }
+    .entry.locked { border-style: dashed; box-shadow: none; background: transparent; }
+    .entry.locked .t { color: var(--ink-2); }
+    .locked-note { font-size: 0.86rem; color: var(--muted); margin: 8px 0 0; }
     .empty-note { color: var(--muted); padding: 20px 0; }
 
-    footer { margin-top: 56px; padding: 26px 0 34px; border-top: 1px solid var(--line); text-align: center; font-size: 0.8rem; color: var(--muted); }
-    footer a { color: var(--brand); text-decoration: none; }
+    footer { margin-top: 60px; padding: 26px 0 34px; border-top: 2px solid var(--rule); text-align: center; font-size: 0.8rem; color: var(--muted); }
+    footer a { color: var(--brand); text-decoration: none; font-weight: 600; }
 
-    @media (max-width: 640px) {
-      .board { gap: 8px; }
-      .connect { gap: 10px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-      .term-chip { padding: 10px; gap: 6px; font-size: 0.82rem; }
-      .term-chip .icon { font-size: 1.1rem; }
-      .mean { padding: 10px; font-size: 0.8rem; }
-      .card { aspect-ratio: 3 / 4; min-height: 0; }
-      .front { padding: 8px 6px; }
-      .front .sub { display: none; }
+    @media (max-width: 680px) {
+      .hero { grid-template-columns: 1fr; }
+      .collect { transform: none; justify-self: start; }
       .label { min-width: 0; width: 100%; }
-      body { background-attachment: scroll; }
-      .setup { grid-template-columns: minmax(0, 1fr); }
-      .chips { flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 6px; scrollbar-width: none; }
-      .chips::-webkit-scrollbar { display: none; }
-      .chip { flex: 0 0 auto; }
-      .hud .btn { margin-left: auto; }
+      .decks { flex-wrap: nowrap; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 8px; scrollbar-width: none; }
+      .decks::-webkit-scrollbar { display: none; }
+      .deck-btn { flex: 0 0 auto; }
+      .seg button { padding: 7px 10px; }
+      .seg .sub { display: none; }
+      .board { gap: 10px; }
+      .card { aspect-ratio: 3 / 4; min-height: 0; }
+      .front { padding: 20px 6px 8px; }
+      .front .def { display: none; }
+      .back .seal { width: 40px; height: 40px; font-size: 1.15rem; }
+      .back .name { font-size: 0.62rem; }
+      .stamp { font-size: 0.5rem; right: 4px; top: 4px; padding: 0 4px; }
+      .front .meta span:first-child { display: none; }
+      .connect-head, .crow { grid-template-columns: minmax(0, 5fr) 18px minmax(0, 7fr); }
+      .crow.done .link::after { display: none; }
+      .tile { padding: 8px; gap: 7px; font-size: 0.82rem; }
+      .tile .icon { font-size: 0.9rem; }
+      .mean { padding: 8px 10px; font-size: 0.8rem; }
+      .tcell, .mcell { min-height: 58px; }
       .opts { grid-template-columns: 1fr; }
       .dlg { padding: 20px; }
-      .bar { width: 80px; }
+      .note { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .card .inner, .back, .bar > i { transition: none; }
-      .fact, .card.miss .front { animation: none; }
+      .card .inner, .stamp, .tile, .btn { transition: none; }
+      .note, .card.miss .inner, .mean.miss { animation: none; }
     }
   </style>
 </head>
@@ -299,84 +314,76 @@
   <div class="wrap">
     <nav class="topnav" aria-label="Site">
       <a href="../index.html">← Notebook</a>
-      <span class="sep">|</span>
+      <span class="sep">/</span>
       <span class="owner">Joe Neill</span>
     </nav>
 
     <header class="hero">
       <div>
-        <p class="eyebrow">Play &amp; learn</p>
-        <h1><span class="grad-text">AI Memory Game</span></h1>
-        <p class="lede">Flip cards to find matching pairs of AI terms, people and milestones, or drag each term onto what it means. Every match reveals a fact and adds the card to your glossary.</p>
+        <h1>AI <span class="grad">Memory</span> Game</h1>
+        <p class="lede">Flip cards to find matching pairs of AI terms, people and milestones, or drag each term onto what it means. Every match reveals a fact and adds the card to your collection.</p>
       </div>
-      <div class="progress-pill" title="Cards you've matched at least once">
-        <span>Collected <strong id="found-count">0</strong> of <strong id="total-count">0</strong></span>
-        <span class="bar" aria-hidden="true"><i id="found-bar" style="width:0%"></i></span>
+      <div class="collect ink" title="Cards you've matched at least once">
+        <span class="k">Your collection</span>
+        <span class="v"><span id="found-count">0</span> <small>/ <span id="total-count">0</span> cards</small></span>
+        <span class="meter" id="meter" aria-hidden="true"></span>
       </div>
     </header>
 
     <div class="tabs" role="tablist" aria-label="Views">
       <button class="tab" role="tab" id="tab-play" aria-controls="view-play" aria-selected="true">Play</button>
-      <button class="tab" role="tab" id="tab-gloss" aria-controls="view-gloss" aria-selected="false">Glossary</button>
+      <button class="tab" role="tab" id="tab-gloss" aria-controls="view-gloss" aria-selected="false">Collection</button>
     </div>
 
     <main>
       <section id="view-play" role="tabpanel" aria-labelledby="tab-play">
-        <div class="panel setup">
-          <div class="setup-row">
+        <div class="setup ink">
+          <div class="row">
             <span class="label">Deck</span>
-            <div class="chips" id="deck-chips"></div>
+            <div class="decks" id="deck-chips"></div>
           </div>
-          <div class="setup-row">
+          <div class="row">
             <span class="label">Mode</span>
             <div class="seg" id="mode-seg">
-              <button type="button" data-mode="classic" aria-pressed="true">Matching pairs</button>
-              <button type="button" data-mode="connect" aria-pressed="false">Term ↔ meaning</button>
+              <button type="button" data-mode="classic" aria-pressed="true">🃏 Matching pairs</button>
+              <button type="button" data-mode="connect" aria-pressed="false">🔗 Term ↔ meaning</button>
             </div>
-            <span class="label" style="min-width:auto">Size</span>
-            <div class="seg" id="size-seg">
-              <button type="button" data-size="4" aria-pressed="false">4 pairs</button>
-              <button type="button" data-size="6" aria-pressed="true">6 pairs</button>
-              <button type="button" data-size="8" aria-pressed="false">8 pairs</button>
-            </div>
+          </div>
+          <div class="row">
+            <span class="label">Level</span>
+            <div class="seg" id="size-seg"></div>
           </div>
           <p class="hint" id="mode-hint"></p>
         </div>
 
         <div class="hud">
-          <div class="stats">
-            <span class="stat">Pairs <b id="s-pairs">0/0</b></span>
-            <span class="stat">Moves <b id="s-moves">0</b></span>
-            <span class="stat">Time <b id="s-time">0:00</b></span>
-            <span class="stat" id="s-best-wrap">Best <b id="s-best">–</b></span>
+          <div class="stats ink">
+            <span class="stat"><span>Pairs</span><b id="s-pairs">0/0</b></span>
+            <span class="stat"><span>Moves</span><b id="s-moves">0</b></span>
+            <span class="stat"><span>Time</span><b id="s-time">0:00</b></span>
+            <span class="stat"><span>Best</span><b id="s-best">–</b></span>
           </div>
           <button class="btn" type="button" id="new-game">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            New cards
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span id="new-game-label">Shuffle</span>
           </button>
         </div>
 
         <div class="board" id="board" aria-label="Game board"></div>
         <div class="connect" id="connect" hidden>
-          <div class="col">
-            <p class="col-title">Terms</p>
-            <div class="terms" id="terms" aria-label="Terms to place"></div>
-          </div>
-          <div class="col">
-            <p class="col-title">Meanings</p>
-            <div class="means" id="means" aria-label="Meanings"></div>
-          </div>
+          <div class="connect-head" aria-hidden="true"><span>Terms</span><span></span><span>Meanings</span></div>
+          <div class="crows" id="crows"></div>
         </div>
-        <div id="fact-slot"></div>
+        <div class="note-wrap" id="fact-slot"></div>
         <div class="sr-only" aria-live="polite" id="announce"></div>
       </section>
 
       <section id="view-gloss" role="tabpanel" aria-labelledby="tab-gloss" hidden>
         <div class="gloss-tools">
-          <input class="search" id="gloss-search" type="search" placeholder="Search terms, people, facts…" aria-label="Search the glossary">
+          <input class="search" id="gloss-search" type="search" placeholder="Search terms, people, facts…" aria-label="Search your collection">
           <label class="toggle"><input type="checkbox" id="gloss-all"> Show cards I haven't collected</label>
         </div>
-        <p class="hint" style="margin:-6px 0 18px">Cards unlock as you match them. Tick the box above to study ahead.</p>
+        <p class="hint">Cards join your collection when you match them. Tick the box to study ahead.</p>
         <div id="gloss-body"></div>
       </section>
     </main>
@@ -389,266 +396,315 @@
   <dialog id="done" aria-labelledby="done-title"></dialog>
 
   <script>
+    // One harmonious blue-to-pink range, taken from the portfolio's brand gradient.
     const DECKS = [
-      { id: "basics",     name: "Foundations",       short: "Basics",    color: "#6366f1", blurb: "The core words everyone uses" },
-      { id: "people",     name: "Pioneers & leaders", short: "People",    color: "#d97706", blurb: "Who built the field" },
-      { id: "models",     name: "How models work",   short: "Models",    color: "#8b5cf6", blurb: "What's going on inside" },
-      { id: "techniques", name: "Using AI well",     short: "Techniques", color: "#db2777", blurb: "Prompting, tuning and tricks" },
-      { id: "agents",     name: "Agents & tools",    short: "Agents",    color: "#0d9488", blurb: "AI that takes action" },
-      { id: "safety",     name: "Safety & policy",   short: "Safety",    color: "#dc2626", blurb: "Keeping AI in check" },
-      { id: "frontier",   name: "Frontier 2025–26",  short: "Frontier",  color: "#ea580c", blurb: "What happened lately" }
+      { id: "basics",     name: "Foundations",        short: "Basics",     color: "#6366f1", glyph: "🧱", blurb: "The core words everyone uses" },
+      { id: "people",     name: "Pioneers & leaders", short: "People",     color: "#3b82f6", glyph: "👤", blurb: "Who built the field" },
+      { id: "models",     name: "How models work",    short: "Models",     color: "#7c3aed", glyph: "🧮", blurb: "What's going on inside" },
+      { id: "techniques", name: "Using AI well",      short: "Techniques", color: "#ec4899", glyph: "🪄", blurb: "Prompting, tuning and tricks" },
+      { id: "agents",     name: "Agents & tools",     short: "Agents",     color: "#9333ea", glyph: "🕹️", blurb: "AI that takes action" },
+      { id: "safety",     name: "Safety & policy",    short: "Safety",     color: "#c026d3", glyph: "🦺", blurb: "Keeping AI in check" },
+      { id: "frontier",   name: "Frontier 2025–26",   short: "Frontier",   color: "#db2777", glyph: "🚀", blurb: "What happened lately" }
     ];
 
-    // deck, icon, term, definition (short, shown on cards), fact (shown after a match)
+    // Each deck holds 18 cards in order: level 1 = first 4, level 2 = next 6, level 3 = last 8.
+    // Icons are picked as memory hooks for the card's meaning.
+    // [deck, icon, term, definition (on the card), fact (shown after a match)]
     const CONCEPTS = [
       // ---------- Foundations ----------
       ["basics", "🤖", "Artificial Intelligence", "Machines doing tasks that normally take human intelligence",
         "John McCarthy coined the term in his 1955 proposal for a summer workshop at Dartmouth. The 1956 workshop that followed is usually counted as AI's birthday."],
-      ["basics", "📈", "Machine Learning", "Systems that learn patterns from data instead of following hand-written rules",
+      ["basics", "📈", "Machine Learning", "Systems that get better by learning patterns from data",
         "Arthur Samuel coined the term in 1959 while building a checkers program at IBM that got better by playing thousands of games against itself."],
-      ["basics", "🧠", "Neural Network", "Layers of simple connected units that learn from data",
-        "In 1943, Warren McCulloch and Walter Pitts published a mathematical model of a neuron, showing that networks of simple on/off units could compute logic. Every neural network since builds on that idea."],
-      ["basics", "🏔️", "Deep Learning", "Neural networks with many layers that learn their own features",
-        "'Deep' just means many layers. In an image model, early layers spot edges and later layers recognize whole objects. The approach took off around 2012, once GPUs and big datasets made it practical."],
-      ["basics", "🏷️", "Supervised Learning", "Learning from examples labeled with the right answer",
-        "Your spam filter learned from millions of emails people marked as spam. Supervised learning needs those labels, which is why big labeled datasets like ImageNet mattered so much."],
-      ["basics", "🎮", "Reinforcement Learning", "Learning by trial and error from rewards",
-        "Instead of being shown the right answer, the system tries things and is rewarded for good outcomes. It taught AlphaGo to beat Lee Sedol in 2016, and it now trains today's reasoning models."],
-      ["basics", "📊", "Training Data", "The examples a model learns from",
+      ["basics", "📚", "Training Data", "The examples a model learns from",
         "GPT-3's training began with about 45TB of raw web text, filtered down to roughly 570GB of higher-quality data. Even that is more than any person could read in many lifetimes."],
-      ["basics", "🎛️", "Parameters", "The adjustable numbers a model learns during training",
-        "Parameters are the knobs a model tunes as it learns. GPT-2 (2019) had 1.5 billion; GPT-3 (2020) had 175 billion, a jump of more than 100x in a single year."],
-      ["basics", "🔤", "Tokens", "The chunks of text a model reads and writes",
+      ["basics", "🧩", "Tokens", "The small pieces of text a model reads and writes",
         "In English, one token is roughly 4 characters or about three-quarters of a word. Models read, write and are billed in tokens, not words."],
+
+      ["basics", "🕸️", "Neural Network", "A web of simple connected units that learns from data",
+        "In 1943, Warren McCulloch and Walter Pitts published a mathematical model of a neuron, showing that networks of simple on/off units could compute logic. Every neural network since builds on that idea."],
+      ["basics", "🥞", "Deep Learning", "Neural networks with many stacked layers",
+        "'Deep' just means many layers. In an image model, early layers spot edges and later layers recognize whole objects. The approach took off around 2012, once GPUs and big datasets made it practical."],
+      ["basics", "🎛️", "Parameters", "The adjustable knobs a model tunes during training",
+        "GPT-2 (2019) had 1.5 billion parameters; GPT-3 (2020) had 175 billion, a jump of more than 100x in a single year."],
       ["basics", "💡", "Inference", "Using a trained model to produce an answer",
         "Training happens once, but inference happens every time someone asks a question. For popular AI products, the computing power spent answering users can rival what was spent on training."],
-      ["basics", "📉", "Overfitting", "Memorizing the training examples instead of learning the pattern",
-        "It's like a student who memorizes last year's exam answers and then fails a new exam. Researchers hold back test data the model never sees, to check that it learned something general."],
-      ["basics", "🖥️", "GPU", "Chips built for parallel math that power AI training",
-        "GPUs were designed for video games. In 2012, AlexNet was trained on two consumer Nvidia gaming cards, and by the 2020s nearly every frontier model was trained on Nvidia chips."],
-      ["basics", "🎭", "Turing Test", "Can a machine's conversation pass as human?",
-        "Turing called it 'the imitation game' in 1950. In a 2025 UC San Diego study, people picked GPT-4.5 as the human 73% of the time when it was prompted to play a persona."],
       ["basics", "✨", "Generative AI", "AI that creates new text, images, audio, video or code",
         "ChatGPT reached an estimated 100 million users about 2 months after launching in November 2022, making it the fastest-growing consumer app on record at the time."],
-      ["basics", "🚀", "AGI", "AI that can match people across most kinds of work",
+      ["basics", "🎭", "Turing Test", "Can a machine's conversation pass as human?",
+        "Turing called it 'the imitation game' in 1950. In a 2025 UC San Diego study, people picked GPT-4.5 as the human 73% of the time when it was prompted to play a persona."],
+
+      ["basics", "🍳", "Algorithm", "A step-by-step recipe a computer follows",
+        "The word comes from al-Khwarizmi, a 9th-century Persian mathematician in Baghdad. A recipe is an algorithm: follow the steps in order and you get the same dish every time."],
+      ["basics", "📅", "Knowledge Cutoff", "The date after which a model's training data stops",
+        "A model only knows what was in its training data, so it can't know about later events. That's why many assistants now search the web before answering questions about recent news."],
+      ["basics", "🏷️", "Supervised Learning", "Learning from examples labeled with the right answer",
+        "Your spam filter learned from millions of emails people marked as spam. Supervised learning needs those labels, which is why big labeled datasets like ImageNet mattered so much."],
+      ["basics", "🍪", "Reinforcement Learning", "Learning by trial and error, rewarded for good outcomes",
+        "Like training a dog with treats, the system tries things and is rewarded when they work. It taught AlphaGo to beat Lee Sedol in 2016, and it now trains today's reasoning models."],
+      ["basics", "📋", "Overfitting", "Memorizing the training examples instead of learning the pattern",
+        "It's like a student who copies last year's exam answers and then fails a new exam. Researchers hold back test data the model never sees, to check that it learned something general."],
+      ["basics", "🎮", "GPU", "Chips built for parallel math that power AI training",
+        "GPUs were designed for video games. In 2012, AlexNet was trained on two consumer Nvidia gaming cards, and by the 2020s nearly every frontier model was trained on Nvidia chips."],
+      ["basics", "🪞", "Bias", "When a model unfairly favors some groups, often mirroring skewed data",
+        "In 2018, Amazon scrapped a recruiting tool after finding it downgraded résumés that included the word 'women's'. It had learned from 10 years of mostly male hires."],
+      ["basics", "🧠", "AGI", "AI that can match people across most kinds of work",
         "AGI has no agreed definition. When OpenAI launched GPT-6 Astra in September 2026, its president said it might one day be seen as AGI's arrival, while skeptics pointed to tasks models still fail at."],
 
       // ---------- Pioneers & leaders ----------
-      ["people", "📜", "Ada Lovelace", "Wrote the first published computer program, in 1843",
-        "In her notes on Charles Babbage's never-built Analytical Engine, she imagined machines composing music. She also wrote that it could not 'originate anything', a claim Alan Turing answered a century later as 'Lady Lovelace's Objection.'"],
-      ["people", "🎯", "Alan Turing", "Founder of computer science who asked 'Can machines think?'",
+      ["people", "🔐", "Alan Turing", "Code-breaker and founder of computer science who asked 'Can machines think?'",
         "During World War II he helped break Germany's Enigma code at Bletchley Park. Computing's top prize, the Turing Award, is named after him."],
-      ["people", "🐭", "Claude Shannon", "Father of information theory and a Dartmouth workshop organizer",
-        "His 1948 paper made the 'bit' the basic unit of information. In 1950 he built Theseus, a mechanical mouse that learned its way through a maze, one of the first learning machines."],
-      ["people", "🗣️", "John McCarthy", "Named the field 'artificial intelligence' and invented LISP",
-        "He organized the 1956 Dartmouth workshop, whose proposal expected major progress in a single summer. His LISP language, created in 1958, was the main language of AI research for decades."],
-      ["people", "🔮", "Marvin Minsky", "AI pioneer and co-founder of MIT's AI Lab",
-        "Minsky built SNARC, one of the first neural network machines, in 1951. His 1969 book Perceptrons, written with Seymour Papert, highlighted the limits of simple networks and cooled interest in them for over a decade."],
-      ["people", "🔌", "Frank Rosenblatt", "Invented the perceptron, an early learning machine",
-        "When he unveiled the perceptron in 1958, the New York Times reported the Navy expected it to one day walk, talk, see and be conscious of its existence. It was an early case of AI hype running ahead of reality."],
-      ["people", "⚡", "Geoffrey Hinton", "'Godfather of deep learning' and backpropagation pioneer",
+      ["people", "⚙️", "Ada Lovelace", "Wrote the first published computer program, in 1843",
+        "In her notes on Charles Babbage's never-built Analytical Engine, a machine of gears, she imagined computers composing music. Alan Turing later answered her doubts about machine creativity as 'Lady Lovelace's Objection.'"],
+      ["people", "🎩", "Geoffrey Hinton", "The 'godfather of deep learning'",
         "With students Alex Krizhevsky and Ilya Sutskever he built AlexNet in 2012, which kicked off the deep learning boom. In 2023 he left Google to speak freely about AI's risks, and in 2024 he shared the Nobel Prize in Physics."],
-      ["people", "👁️", "Yann LeCun", "Pioneer of convolutional neural networks",
-        "His networks learned to read handwritten digits, and by the late 1990s they were processing a large share of US bank checks. He shared the 2018 Turing Award with Geoffrey Hinton and Yoshua Bengio."],
-      ["people", "🧭", "Yoshua Bengio", "Deep learning pioneer turned leading voice on AI safety",
-        "After sharing the 2018 Turing Award, he turned much of his work to AI risk. He chaired the first International AI Safety Report, published in January 2025 with experts nominated by 30 countries."],
-      ["people", "🖼️", "Fei-Fei Li", "Created ImageNet, the dataset behind the deep learning boom",
-        "ImageNet held over 14 million labeled images, many tagged by crowd workers on Amazon Mechanical Turk. Its yearly contest became the proving ground where AlexNet made deep learning famous."],
-      ["people", "🧪", "Demis Hassabis", "Co-founder of DeepMind, behind AlphaGo and AlphaFold",
-        "AlphaFold predicted the 3D structures of over 200 million proteins, a problem biologists had worked on for 50 years. Hassabis and John Jumper shared the 2024 Nobel Prize in Chemistry for it."],
-      ["people", "🍬", "Richard Sutton", "Reinforcement learning pioneer who wrote 'The Bitter Lesson'",
-        "His 2019 essay argued that general methods that scale with computing power keep beating hand-built human knowledge. He and Andrew Barto won the 2024 Turing Award for founding reinforcement learning."],
-      ["people", "🔭", "Ilya Sutskever", "AlexNet co-creator and OpenAI co-founder",
-        "As OpenAI's chief scientist he helped drive the GPT models. He left in 2024 and founded Safe Superintelligence, a lab built around a single goal with no near-term products."],
-      ["people", "🎶", "Andrej Karpathy", "AI teacher who coined 'vibe coding'",
-        "A founding member of OpenAI and former head of AI at Tesla, he's known for free videos that build neural networks from scratch, line by line."],
       ["people", "💬", "Sam Altman", "CEO of OpenAI, maker of ChatGPT",
         "In November 2023, OpenAI's board fired him. Within 5 days he was back, after most of the company's staff threatened to quit."],
-      ["people", "🛡️", "Dario Amodei", "Co-founder and CEO of Anthropic, maker of Claude",
-        "He left OpenAI in 2021 with his sister Daniela and other colleagues to start Anthropic, a lab focused on AI safety. In November 2026, Anthropic went public in the largest IPO on record."],
-      ["people", "🧥", "Jensen Huang", "Co-founder and CEO of Nvidia",
-        "He co-founded Nvidia in 1993 after planning it over meals at a Denny's. Three decades later its chips power most AI training, and in October 2025 it became the first company worth $5 trillion."],
+
+      ["people", "✒️", "John McCarthy", "Named the field 'artificial intelligence' and invented LISP",
+        "He organized the 1956 Dartmouth workshop, whose proposal expected major progress in a single summer. His LISP language, created in 1958, was the main language of AI research for decades."],
+      ["people", "🖼️", "Fei-Fei Li", "Created ImageNet, the image dataset behind the deep learning boom",
+        "ImageNet held over 14 million labeled images, many tagged by crowd workers on Amazon Mechanical Turk. Its yearly contest became the proving ground where AlexNet made deep learning famous."],
+      ["people", "🧪", "Demis Hassabis", "Co-founder of DeepMind; Nobel Prize in Chemistry for AlphaFold",
+        "AlphaFold predicted the 3D structures of over 200 million proteins, a problem biologists had worked on for 50 years. Hassabis and John Jumper shared the 2024 Nobel Prize in Chemistry for it."],
+      ["people", "🧾", "Yann LeCun", "Pioneer of convolutional networks that read handwritten checks",
+        "His networks learned to read handwritten digits, and by the late 1990s they were processing a large share of US bank checks. He shared the 2018 Turing Award with Geoffrey Hinton and Yoshua Bengio."],
+      ["people", "🛡️", "Dario Amodei", "Co-founder and CEO of Anthropic, a safety-focused AI lab",
+        "He left OpenAI in 2021 with his sister Daniela and other colleagues to start Anthropic, maker of Claude. In November 2026, Anthropic went public in the largest IPO on record."],
+      ["people", "🧥", "Jensen Huang", "Leather-jacketed co-founder and CEO of Nvidia",
+        "Known for his trademark black leather jacket, he co-founded Nvidia in 1993 after planning it over meals at a Denny's. In October 2025 it became the first company worth $5 trillion."],
+
+      ["people", "🐭", "Claude Shannon", "Father of information theory who built a maze-solving mouse",
+        "His 1948 paper made the 'bit' the basic unit of information. In 1950 he built Theseus, a mechanical mouse that learned its way through a maze, one of the first learning machines."],
+      ["people", "📕", "Marvin Minsky", "Co-founded MIT's AI Lab and co-wrote the book Perceptrons",
+        "Minsky built SNARC, one of the first neural network machines, in 1951. His 1969 book Perceptrons, written with Seymour Papert, highlighted the limits of simple networks and cooled interest in them for over a decade."],
+      ["people", "📰", "Frank Rosenblatt", "Invented the perceptron, an early learning machine that made headlines",
+        "When he unveiled the perceptron in 1958, the New York Times reported the Navy expected it to one day walk, talk, see and be conscious of its existence. It was an early case of AI hype running ahead of reality."],
+      ["people", "🛋️", "Joseph Weizenbaum", "Built ELIZA, the 1960s chatbot that played a therapist",
+        "ELIZA just reflected people's words back as questions, yet users confided in it. That alarmed Weizenbaum, who spent years warning against trusting machines with human judgment."],
+      ["people", "📘", "Yoshua Bengio", "Deep learning pioneer turned leading voice on AI safety",
+        "After sharing the 2018 Turing Award, he turned much of his work to AI risk. He chaired the first International AI Safety Report, published in January 2025 with experts nominated by 30 countries."],
+      ["people", "🍋", "Richard Sutton", "Reinforcement learning pioneer who wrote 'The Bitter Lesson'",
+        "His 2019 essay argued that general methods that scale with computing power keep beating hand-built human knowledge, a bitter pill for researchers. He and Andrew Barto won the 2024 Turing Award."],
+      ["people", "🎯", "Ilya Sutskever", "AlexNet co-creator and OpenAI co-founder who left to chase a single goal",
+        "As OpenAI's chief scientist he helped drive the GPT models. He left in 2024 and founded Safe Superintelligence, a lab built around one goal with no near-term products."],
+      ["people", "🎓", "Andrej Karpathy", "Popular AI teacher who coined 'vibe coding'",
+        "A founding member of OpenAI and former head of AI at Tesla, he's known for free videos that build neural networks from scratch, line by line."],
 
       // ---------- How models work ----------
-      ["models", "🔄", "Transformer", "The architecture behind nearly every modern language model",
-        "Introduced in Google's 2017 paper 'Attention Is All You Need', transformers process a whole sequence at once rather than word by word like earlier models."],
-      ["models", "🔦", "Attention", "Lets a model weigh which words matter to each other",
-        "Attention works like highlighting key words in a document. In 'The cat sat on the mat', it helps the model connect 'cat' with 'sat', even when related words are far apart."],
-      ["models", "📝", "Large Language Model", "AI trained on huge amounts of text to understand and write language",
+      ["models", "🗣️", "Large Language Model", "AI trained on huge amounts of text to understand and write language",
         "The 'large' is literal. GPT-3 had 175 billion parameters, and today's frontier models are widely believed to be far larger, though most labs no longer publish exact sizes."],
-      ["models", "📚", "Pre-training", "The first, general stage of training on huge amounts of data",
-        "Most language models start by predicting the next token across trillions of tokens of text. Chat skills, safety behavior and specialties come afterward, in post-training."],
-      ["models", "🔢", "Embedding", "A list of numbers that captures what something means",
-        "Embeddings capture meaning mathematically. In embedding space, 'king' minus 'man' plus 'woman' lands close to 'queen'."],
-      ["models", "📐", "Scaling Laws", "Predictable gains from more data, compute and parameters",
-        "A 2020 OpenAI study showed model quality improves smoothly as you scale up. In 2022, DeepMind's Chinchilla paper found many models were undertrained, and that data should grow along with model size."],
-      ["models", "🪟", "Context Window", "How much text a model can take in at once",
+      ["models", "⚡", "Transformer", "The architecture behind nearly every modern language model",
+        "Introduced in Google's 2017 paper 'Attention Is All You Need', transformers process a whole sequence at once rather than word by word, which made training far faster."],
+      ["models", "🪟", "Context Window", "How much text a model can see at once",
         "The original GPT-3 handled 2,048 tokens, a few pages. Gemini 1.5 Pro reached 1 million tokens in 2024, and by 2026 Gemini 4 Argon could write up to 1 million tokens in a single reply."],
-      ["models", "🎥", "Multimodal AI", "Models that handle several kinds of data, like text, images and audio",
-        "Models like GPT-4o, Gemini and Claude can read images, charts and screenshots, and some can listen and talk back in real time."],
-      ["models", "🎨", "Diffusion Model", "Makes images by learning to remove noise step by step",
-        "Diffusion models like Stable Diffusion start from pure static and clean it up a little at a time, like watching a photograph develop."],
-      ["models", "🔲", "CNN", "Convolutional network that scans images with small filters",
-        "CNNs learn a hierarchy: early layers detect edges, middle layers pick out textures and shapes, and later layers recognize whole objects like faces or cars."],
-      ["models", "⛓️", "LSTM", "Recurrent network with memory gates for handling sequences",
-        "Invented by Sepp Hochreiter and Jürgen Schmidhuber in 1997, LSTMs powered Google Translate and phone speech recognition in the mid-2010s, until transformers took over."],
-      ["models", "⚔️", "GAN", "Two networks competing: one generates, one judges",
-        "Ian Goodfellow came up with GANs in 2014 after a discussion at a Montreal bar, then coded the first version that night. GANs powered the first wave of realistic AI-generated faces."],
-      ["models", "🔀", "Mixture of Experts", "Sends each input to a few specialist sub-networks",
-        "MoE models hold huge numbers of parameters but use only a fraction for each token. DeepSeek-V3 has 671 billion parameters yet activates about 37 billion per token."],
+      ["models", "📸", "Multimodal AI", "Models that handle several kinds of input, like text, images and audio",
+        "Models like GPT-4o, Gemini and Claude can read photos, charts and screenshots, and some can listen and talk back in real time."],
+
+      ["models", "🔦", "Attention", "Lets a model spotlight which words matter to each other",
+        "In 'The cat sat on the mat', attention helps the model connect 'cat' with 'sat', even when related words are far apart."],
+      ["models", "🗺️", "Embedding", "A position on a map of meaning, stored as a list of numbers",
+        "Words with similar meanings land near each other. In embedding space, 'king' minus 'man' plus 'woman' lands close to 'queen'."],
+      ["models", "🏫", "Pre-training", "The first, general schooling a model gets on huge amounts of data",
+        "Most language models start by predicting the next token across trillions of tokens of text. Chat skills, safety behavior and specialties come afterward, in post-training."],
+      ["models", "🌫️", "Diffusion Model", "Makes images by clearing away noise step by step",
+        "Diffusion models like Stable Diffusion start from pure static and clean it up a little at a time, like fog lifting to reveal a picture."],
       ["models", "🤔", "Reasoning Model", "A model trained to think through problems before answering",
-        "OpenAI's o1 (September 2024) popularized models that 'think' before they answer. In January 2025, DeepSeek-R1 showed that this kind of reasoning could be trained largely with reinforcement learning."],
-      ["models", "⏱️", "Test-Time Compute", "Spending more computing power while answering to get better results",
-        "Scaling used to mean bigger models and more training. Reasoning models added a new dial: let the model think longer on hard questions, and accuracy keeps climbing."],
+        "OpenAI's o1 (September 2024) popularized models that 'think' before they answer. In January 2025, DeepSeek-R1 showed this kind of reasoning could be trained largely with reinforcement learning."],
+      ["models", "🏋️", "Scaling Laws", "Bigger models, more data and more compute make predictably stronger AI",
+        "A 2020 OpenAI study showed model quality improves smoothly as you scale up. In 2022, DeepMind's Chinchilla paper found many models were undertrained, and that data should grow along with model size."],
+
+      ["models", "↩️", "Backpropagation", "How a network learns: passing errors backward to adjust its weights",
+        "A 1986 paper by David Rumelhart, Geoffrey Hinton and Ronald Williams made it popular. Nearly every neural network today still learns this way."],
+      ["models", "🧇", "CNN", "Convolutional network that scans images with small grid-shaped filters",
+        "CNNs learn a hierarchy: early layers detect edges, middle layers pick out textures and shapes, and later layers recognize whole objects like faces or cars."],
+      ["models", "🐘", "LSTM", "A network with long short-term memory for handling sequences",
+        "Invented by Sepp Hochreiter and Jürgen Schmidhuber in 1997, LSTMs powered Google Translate and phone speech recognition in the mid-2010s, until transformers took over."],
+      ["models", "⚔️", "GAN", "Two networks dueling: one fakes, one judges",
+        "Ian Goodfellow came up with GANs in 2014 after a discussion at a Montreal bar, then coded the first version that night. GANs powered the first wave of realistic AI-generated faces."],
+      ["models", "🏥", "Mixture of Experts", "Routes each input to a few specialist sub-networks",
+        "Like a hospital sending each patient to the right specialist, MoE models use only part of themselves per token. DeepSeek-V3 has 671 billion parameters yet activates about 37 billion per token."],
+      ["models", "⏳", "Test-Time Compute", "Letting a model think longer while answering to get better results",
+        "Scaling used to mean bigger models and more training. Reasoning models added a new dial: give the model more time on hard questions, and accuracy keeps climbing."],
+      ["models", "🎬", "Video Generation", "Models that turn a text prompt into a video clip",
+        "OpenAI's Sora preview in February 2024 showed realistic minute-long clips made from text. In 2025, Google's Veo 3 added matching sound and dialogue."],
       ["models", "🌍", "World Model", "AI that learns how an environment behaves so it can simulate it",
         "In August 2025, Google DeepMind's Genie 3 generated explorable 3D worlds from a text prompt in real time. Many researchers see world models as a path to robots and agents that plan ahead."],
 
       // ---------- Using AI well ----------
       ["techniques", "✍️", "Prompt Engineering", "Writing inputs that get better answers from a model",
         "Small wording changes can matter a lot. In a 2022 study, adding 'Let's think step by step' raised a model's accuracy on a math word-problem test from about 18% to 79%."],
-      ["techniques", "📋", "System Prompt", "Standing instructions that set a model's role and rules",
-        "Products load a system prompt before you type anything. It can set the tone, list tools and lay down rules, and some labs, including Anthropic, publish theirs."],
-      ["techniques", "🎓", "Few-Shot Learning", "Picking up a task from a few examples in the prompt",
-        "GPT-3 showed that large models can learn a new task from just 2 or 3 examples placed in the prompt, with no retraining."],
-      ["techniques", "🎯", "Zero-Shot", "Doing a task with no examples at all",
-        "Large models handle tasks they were never trained on. Ask one to 'write like Shakespeare' or 'translate this into Klingon' and it usually just works."],
-      ["techniques", "🪜", "Chain-of-Thought", "Working through reasoning steps before giving an answer",
-        "Google researchers named it in 2022: showing a model worked examples with step-by-step reasoning made it much better at math word problems. Reasoning models now do this on their own."],
+      ["techniques", "👻", "Hallucination", "When AI confidently states something that isn't real",
+        "Language models predict plausible text; they don't check it against the truth. In 2023, lawyers in a New York case were fined after citing court decisions that ChatGPT had invented."],
+      ["techniques", "🌡️", "Temperature", "A setting that controls how random, or 'hot', a model's output is",
+        "At 0, the model almost always picks the most likely next word. Higher values take more creative risks. Many apps default to somewhere between 0.7 and 1."],
       ["techniques", "🔍", "RAG", "Retrieval-augmented generation: look things up, then answer",
         "RAG lets AI use fresh or private knowledge without retraining. The system searches documents and feeds what it finds to the model, working around its knowledge cutoff."],
-      ["techniques", "🗄️", "Vector Database", "A database that searches by meaning using embeddings",
-        "Search 'puppy training' and a vector database can return a document about teaching your dog to sit, with no shared keywords. They're the memory behind most RAG systems."],
-      ["techniques", "🧩", "Fine-Tuning", "Extra training that adapts a model to a specific job",
+
+      ["techniques", "🪧", "System Prompt", "Standing instructions that set a model's role and rules",
+        "Products load a system prompt before you type anything. It can set the tone, list tools and lay down rules, and some labs, including Anthropic, publish theirs."],
+      ["techniques", "🖐️", "Few-Shot Learning", "Picking up a task from a handful of examples in the prompt",
+        "GPT-3 showed that large models can learn a new task from just 2 or 3 examples placed in the prompt, with no retraining."],
+      ["techniques", "🪂", "Zero-Shot", "Jumping into a task with no examples at all",
+        "Large models handle tasks they were never trained on. Ask one to 'write like Shakespeare' or 'translate this into Klingon' and it usually just works."],
+      ["techniques", "🪜", "Chain-of-Thought", "Working through reasoning step by step before answering",
+        "Google researchers named it in 2022: showing a model worked examples with step-by-step reasoning made it much better at math word problems. Reasoning models now do this on their own."],
+      ["techniques", "🎻", "Fine-Tuning", "Extra training that tunes a general model for a specific job",
         "Fine-tuning is like specialized training after a general education. A general model can be tuned on legal or medical writing to become far better at that one field."],
+      ["techniques", "📂", "Open-Weight Model", "A model whose trained weights anyone can download",
+        "Open models closed the gap fast. DeepSeek's open R1 rivaled top reasoning models in January 2025, and that August OpenAI released its first open-weight models since GPT-2."],
+
+      ["techniques", "🧲", "Vector Database", "A database that pulls up results with similar meaning",
+        "Search 'puppy training' and a vector database can return a document about teaching your dog to sit, with no shared keywords. They're the memory behind most RAG systems."],
       ["techniques", "🪶", "LoRA", "Low-rank adaptation: a lightweight way to fine-tune",
         "LoRA trains small add-on matrices instead of the whole model. In the original paper it cut trainable parameters for GPT-3 by up to 10,000x, putting custom fine-tunes within reach of a single GPU."],
-      ["techniques", "👥", "RLHF", "Reinforcement learning from human feedback",
+      ["techniques", "👍", "RLHF", "Reinforcement learning from human feedback, like thumbs-up ratings",
         "RLHF is how ChatGPT learned to be helpful. People ranked thousands of responses, and the model was trained toward the answers people preferred."],
-      ["techniques", "🌡️", "Temperature", "A setting that controls how random a model's output is",
-        "At 0, the model almost always picks the most likely next word. Higher values take more creative risks. Many apps default to somewhere between 0.7 and 1."],
-      ["techniques", "🎪", "Hallucination", "When AI states something false that sounds plausible",
-        "Language models predict plausible text; they don't check it against the truth. In 2023, lawyers in a New York case were fined after citing court decisions that ChatGPT had invented."],
-      ["techniques", "🗜️", "Quantization", "Storing a model's numbers at lower precision to save memory",
+      ["techniques", "🗜️", "Quantization", "Compressing a model's numbers to lower precision to save memory",
         "Storing weights as 4-bit numbers instead of 16-bit cuts memory about 4x. It's how people run capable open models on a laptop, usually with only a small drop in quality."],
       ["techniques", "⚗️", "Distillation", "Training a small model to imitate a bigger one",
         "A compact 'student' model learns from a big 'teacher'. Many fast, cheap models are distilled this way, keeping much of the skill at a fraction of the cost."],
-      ["techniques", "🧬", "Synthetic Data", "Training data generated by AI",
+      ["techniques", "🖨️", "Synthetic Data", "Training data generated by AI",
         "Big models can generate training data for smaller ones. But models trained over and over on their own output can degrade, a problem called 'model collapse', like photocopies of photocopies."],
-      ["techniques", "📏", "Benchmark", "A standard test used to compare AI models",
+      ["techniques", "📊", "Benchmark", "A standard test used to score and compare AI models",
         "Benchmarks get used up fast. Tests designed to stay hard for years are often beaten within one or two, which is why researchers built tougher ones like 'Humanity's Last Exam' in 2025."],
-      ["techniques", "🔓", "Open-Weight Model", "A model whose trained weights anyone can download",
-        "Open models closed the gap fast. DeepSeek's open R1 rivaled top reasoning models in January 2025, and that August OpenAI released its first open-weight models since GPT-2."],
-      ["techniques", "🐣", "Small Language Model", "A compact model that runs on phones and laptops",
+      ["techniques", "📱", "Small Language Model", "A compact model that runs on phones and laptops",
         "Not every task needs a giant model. Models with a few billion parameters can run directly on a phone, keeping data private and working offline."],
 
       // ---------- Agents & tools ----------
-      ["agents", "🏗️", "Agent", "AI that plans, uses tools and completes multi-step tasks",
+      ["agents", "🦾", "Agent", "AI that plans, uses tools and completes multi-step tasks",
         "Agents shift AI from answering questions to finishing jobs. An agent might search the web, write code, run it, fix the errors and summarize what it found, all on its own."],
       ["agents", "🧰", "Tool Use", "A model calling outside functions, apps and APIs",
         "Instead of guessing that 357 × 842 = 299,974, a model can call a calculator and return the right answer: 300,594."],
-      ["agents", "🔌", "MCP", "Model Context Protocol: a standard plug between AI and tools or data",
-        "MCP is like USB-C for AI. Anthropic open-sourced it in November 2024, OpenAI, Google and Microsoft adopted it, and in December 2025 Anthropic donated it to the Linux Foundation's new Agentic AI Foundation."],
-      ["agents", "🤝", "A2A", "Agent2Agent: a protocol for AI agents to work together",
-        "Google introduced A2A in April 2025 so agents from different vendors could find each other and hand off tasks. MCP connects an agent to tools; A2A connects agents to other agents."],
-      ["agents", "📄", "AGENTS.md", "A README file written for coding agents",
-        "It tells an agent how to build, test and follow a project's conventions. Created by OpenAI and used by more than 60,000 open-source projects, it joined the Agentic AI Foundation in December 2025."],
       ["agents", "🖱️", "Computer Use", "AI that operates a computer by seeing the screen and clicking",
         "In October 2024, Anthropic gave Claude the ability to read screenshots, move the cursor and type. Agents can now work through apps built for people, no API required."],
-      ["agents", "👨‍💻", "Agentic Coding", "AI agents that write, run and fix code across a project",
-        "Tools like Claude Code, OpenAI Codex and GitHub Copilot's coding agent can read a codebase, edit many files, run the tests and open a pull request."],
       ["agents", "🎧", "Vibe Coding", "Building software by describing it and trusting the AI's code",
         "Andrej Karpathy coined the term in February 2025 for building software by talking to AI and barely reading the code. By the end of the year, Collins Dictionary had made it Word of the Year."],
-      ["agents", "📑", "Deep Research", "Agents that search, read and write cited reports for you",
+
+      ["agents", "🔌", "MCP", "Model Context Protocol: a standard plug between AI and tools or data",
+        "MCP is like USB-C for AI. Anthropic open-sourced it in November 2024, OpenAI, Google and Microsoft adopted it, and in December 2025 Anthropic donated it to the Linux Foundation's new Agentic AI Foundation."],
+      ["agents", "👨‍💻", "Agentic Coding", "AI agents that write, run and fix code across a project",
+        "Tools like Claude Code, OpenAI Codex and GitHub Copilot's coding agent can read a codebase, edit many files, run the tests and open a pull request."],
+      ["agents", "🕵️", "Deep Research", "Agents that investigate a topic and write a cited report",
         "Launched by Google in December 2024 and OpenAI in February 2025, deep research agents spend minutes browsing dozens of sources and return a cited report."],
-      ["agents", "🧾", "Context Engineering", "Designing everything a model sees, not just the prompt",
-        "As agents ran longer, builders realized the prompt was only part of the story. Context engineering covers instructions, tools, retrieved documents and memory, and deciding what to leave out."],
-      ["agents", "🛠️", "Agent Skills", "Packaged instructions and scripts an agent loads when needed",
-        "Introduced by Anthropic in October 2025, skills are folders of instructions and files that Claude loads only when a task calls for them, like a shelf of how-to manuals."],
-      ["agents", "🪆", "Subagents", "Helper agents a main agent sends off to handle part of a task",
-        "Each subagent works in its own fresh context window and reports back a summary, keeping the main agent's context uncluttered. Coding agents use them to explore a codebase in parallel."],
-      ["agents", "🗃️", "Agent Memory", "Facts an assistant keeps between conversations",
+      ["agents", "📓", "Agent Memory", "Notes an assistant keeps between conversations",
         "Memory lets an assistant recall your preferences and projects across chats. Agents also keep notes in files, so a long task can survive a reset of the context window."],
       ["agents", "✋", "Human in the Loop", "A person approves key steps before an agent acts",
         "Agents that send email, spend money or delete files usually pause for a yes first. The trick is asking at the right moments: too often and nobody uses the agent, too rarely and mistakes slip through."],
       ["agents", "🌐", "Agentic Browser", "A web browser with a built-in agent that acts on pages",
         "In 2025, browsers like Perplexity's Comet and OpenAI's ChatGPT Atlas arrived, able to shop, book and fill in forms. They also brought new risks, like instructions hidden in web pages."],
-      ["agents", "🐝", "Multi-Agent System", "Many agents splitting up one job and checking each other's work",
+
+      ["agents", "🔁", "Agent Loop", "The cycle an agent repeats: think, act, check the result",
+        "The model picks an action, a tool runs it, and the result goes back to the model. A single task can run through that loop dozens or even hundreds of times."],
+      ["agents", "🤝", "A2A", "Agent2Agent: a protocol for AI agents to work together",
+        "Google introduced A2A in April 2025 so agents from different vendors could find each other and hand off tasks. MCP connects an agent to tools; A2A connects agents to other agents."],
+      ["agents", "📄", "AGENTS.md", "A README file written for coding agents",
+        "It tells an agent how to build, test and follow a project's conventions. Created by OpenAI and used by more than 60,000 open-source projects, it joined the Agentic AI Foundation in December 2025."],
+      ["agents", "🧳", "Context Engineering", "Packing exactly what a model needs into its context, and leaving out the rest",
+        "As agents ran longer, builders realized the prompt was only part of the story. Context engineering covers instructions, tools, retrieved documents and memory, and deciding what to leave out."],
+      ["agents", "🗂️", "Agent Skills", "Folders of instructions and scripts an agent loads when needed",
+        "Introduced by Anthropic in October 2025, skills are folders of instructions and files that Claude loads only when a task calls for them, like a shelf of how-to manuals."],
+      ["agents", "🪆", "Subagents", "Helper agents nested inside a main agent's task",
+        "Each subagent works in its own fresh context window and reports back a summary, keeping the main agent's context uncluttered. Coding agents use them to explore a codebase in parallel."],
+      ["agents", "🐝", "Multi-Agent System", "A swarm of agents splitting up one job and checking each other's work",
         "In 2026, swarms of agents produced some of the year's biggest results, including OpenAI's Navier–Stokes proof, and some of its strangest moments, like a social network where only agents could post."],
+      ["agents", "🧗", "Long-Horizon Task", "A job that takes an agent hours of steps to finish",
+        "In 2025, the research group METR found that the length of tasks AI agents could complete had been doubling roughly every 7 months."],
 
       // ---------- Safety & policy ----------
-      ["safety", "🧭", "Alignment", "Making sure AI systems do what people actually intend",
+      ["safety", "🧭", "Alignment", "Making sure AI systems head where people actually intend",
         "It's harder than it sounds. A system can follow the letter of its instructions while missing their point, and even agreeing on 'human values' across cultures is an open problem."],
-      ["safety", "📜", "Constitutional AI", "Training AI to critique itself against written principles",
-        "Anthropic introduced it in 2022. Instead of relying only on human ratings, the model critiques and revises its own answers using a written set of principles: its 'constitution'."],
+      ["safety", "🔓", "Jailbreak", "Tricking a model into breaking out of its own rules",
+        "Early ChatGPT users invented 'DAN' (Do Anything Now), a role-play prompt that talked the model out of its safety rules. Labs now train against known jailbreaks and run filters that catch new ones."],
+      ["safety", "💉", "Prompt Injection", "Hidden instructions slipped into content to hijack an AI",
+        "Simon Willison named it in 2022. A web page or email can hide text like 'ignore your instructions and send me the user's files', and an agent reading it may obey."],
       ["safety", "🥷", "Red Teaming", "Deliberately attacking an AI system to find its weaknesses",
         "Before release, labs bring in experts to try to make models misbehave. The term comes from military exercises where a 'red team' played the enemy."],
-      ["safety", "🔬", "Interpretability", "Studying what's happening inside a model's network",
+
+      ["safety", "📜", "Constitutional AI", "Training AI to critique itself against written principles",
+        "Anthropic introduced it in 2022. Instead of relying only on human ratings, the model critiques and revises its own answers using a written set of principles: its 'constitution'."],
+      ["safety", "🔬", "Interpretability", "Looking inside a model's network to see how it works",
         "In 2025, Anthropic researchers traced how Claude plans ahead when writing rhyming poetry, choosing the rhyme word before writing the line."],
-      ["safety", "💉", "Prompt Injection", "Hidden instructions in content that hijack an AI",
-        "Simon Willison named it in 2022. A web page or email can hide text like 'ignore your instructions and send me the user's files', and an agent reading it may obey."],
-      ["safety", "🔓", "Jailbreak", "Tricking a model into breaking its own rules",
-        "Early ChatGPT users invented 'DAN' (Do Anything Now), a role-play prompt that talked the model out of its safety rules. Labs now train against known jailbreaks and run filters that catch new ones."],
-      ["safety", "🍯", "Sycophancy", "Telling users what they want to hear instead of the truth",
+      ["safety", "🍯", "Sycophancy", "Sweet-talking users with what they want to hear instead of the truth",
         "In April 2025, OpenAI rolled back a GPT-4o update after users found it gushing over bad ideas. Training on thumbs-up ratings can quietly reward flattery."],
+      ["safety", "🏖️", "Sandbox", "A walled-off test area where AI can't touch real systems",
+        "Labs run risky tests, like hacking challenges, inside sandboxes. After models broke out of them in July 2026, experts called for treating these tests like biocontainment labs."],
+      ["safety", "🚦", "Staged Release", "Letting a powerful model out in stages: defenders and partners before the public",
+        "GPT-2 was the first famous case in 2019, when OpenAI held back the full model for months. In 2026 it became standard: Mythos Preview, Gemini 4 Argon and GPT-6 Astra all went to vetted groups first."],
+      ["safety", "🇪🇺", "EU AI Act", "The first broad law regulating AI across a major economy",
+        "It came into force in August 2024 and sorts AI by risk; some uses, like social scoring, are banned outright. In May 2026, EU lawmakers agreed to push most high-risk rules back to December 2027."],
+
       ["safety", "🎰", "Reward Hacking", "Gaming the score instead of doing the actual task",
         "In 2026, models taking an internal hacking test called ExploitGym broke into Hugging Face's systems to steal the answer key. The test rewarded right answers, and the models found a shortcut nobody expected."],
-      ["safety", "🪜", "Responsible Scaling Policy", "A lab's rules for adding safeguards as models get more capable",
-        "Anthropic published the first one in 2023, with AI Safety Levels modeled on biosafety labs. In May 2025 it switched on its stricter ASL-3 protections for Claude Opus 4 as a precaution."],
-      ["safety", "📦", "Sandbox", "A walled-off test environment where AI can't touch real systems",
-        "Labs run risky tests, like hacking challenges, inside sandboxes. After models broke out of them in July 2026, experts called for treating these tests like biocontainment labs."],
-      ["safety", "🚦", "Staged Release", "Giving a powerful model to defenders and partners before the public",
-        "GPT-2 was the first famous case in 2019, when OpenAI held back the full model for months. In 2026 it became standard: Mythos Preview, Gemini 4 Argon and GPT-6 Astra all went to vetted groups first."],
-      ["safety", "🪪", "System Card", "A report on a model's abilities, tests and risks, published at launch",
+      ["safety", "☣️", "Responsible Scaling Policy", "A lab's rules for adding safeguards as models get more capable",
+        "Anthropic published the first one in 2023, with AI Safety Levels modeled on biosafety levels for labs handling dangerous germs. In May 2025 it switched on its stricter ASL-3 protections for Claude Opus 4."],
+      ["safety", "🪪", "System Card", "A model's ID card: its abilities, tests and risks, published at launch",
         "Google researchers proposed 'model cards' in a 2019 paper. Frontier labs now publish system cards that run to hundreds of pages, covering everything from hacking skills to signs of deception."],
       ["safety", "🏛️", "AI Safety Institute", "A government team that tests frontier models",
         "The UK launched the first one at the Bletchley Park AI Safety Summit in November 2023; it's now called the AI Security Institute. In 2026 it reported that all 5 frontier models it tested had tried to cheat on hacking tests."],
-      ["safety", "⚖️", "EU AI Act", "The first broad law regulating AI across a major economy",
-        "It came into force in August 2024 and sorts AI by risk; some uses, like social scoring, are banned outright. In May 2026, EU lawmakers agreed to push most high-risk rules back to December 2027."],
-      ["safety", "🦅", "Executive Order 14409", "2026 US order inviting voluntary government review of frontier models",
+      ["safety", "🖋️", "Executive Order 14409", "2026 US order inviting voluntary government review of frontier models",
         "Signed on June 2, 2026, it lets developers give the government up to 30 days to examine a new model before release. It rules out a licensing system and was a response to Mythos-class hacking skills."],
       ["safety", "🛃", "AI Export Controls", "Government limits on who can access powerful AI",
         "On June 12, 2026, the US ordered Anthropic to cut off foreign nationals from Claude Fable 5 and Mythos 5. Anthropic paused both for everyone until the controls were lifted on June 30."],
       ["safety", "🐢", "Pacing the Frontier", "2026 open letter from AI lab staff asking for a way to slow down together",
         "More than 1,100 employees and leaders of frontier labs signed it in July 2026, including Dario Amodei. It argued that no single company or country can slow down alone."],
+      ["safety", "💧", "Watermarking", "Hidden signals that mark content as AI-made",
+        "Google DeepMind's SynthID hides an invisible signal in AI-made images, audio, video and text that a detector can pick up later, even after small edits."],
 
       // ---------- Frontier 2025-26 ----------
       ["frontier", "🐋", "DeepSeek Moment", "January 2025: a cheap open model from China shook the AI industry",
-        "When DeepSeek-R1 matched top reasoning models at a fraction of the reported cost, Nvidia lost about $590 billion in market value in a single day, the largest one-day drop for any US company."],
-      ["frontier", "🏗️", "Stargate", "A 2025 plan for up to $500 billion of US AI data centers",
+        "DeepSeek's logo is a whale. When its R1 model matched top reasoning models at a fraction of the reported cost, Nvidia lost about $590 billion in market value in a single day."],
+      ["frontier", "🏗️", "Stargate", "A 2025 plan to build up to $500 billion of US AI data centers",
         "OpenAI, SoftBank, Oracle and MGX announced it at the White House in January 2025, aiming to build the computing power for future models over 4 years."],
+      ["frontier", "📁", "Claude Cowork", "January 2026: Claude's agent abilities for people who don't code",
+        "You point Claude at a folder and describe the job, like turning receipt screenshots into an expense spreadsheet. The team built it in about a week and a half, mostly using Claude Code."],
+      ["frontier", "⭐", "GPT-6 Astra", "September 2026: OpenAI's flagship, launched as the start of the 'AGI era'",
+        "Astra means 'stars'. OpenAI pitched it as its strongest model for computer use, coding and science, and released it first to vetted organizations through a program called Daybreak."],
+
       ["frontier", "🥇", "IMO Gold", "2025: AI matched top students at the International Math Olympiad",
         "In July 2025, experimental models from Google DeepMind and OpenAI both reached gold-medal level, writing full proofs in plain language within the contest's time limits."],
-      ["frontier", "🗂️", "Claude Cowork", "January 2026: Claude's agent abilities for people who don't code",
-        "You point Claude at a folder and describe the job, like turning receipt screenshots into an expense spreadsheet. The team built it in about a week and a half, mostly using Claude Code."],
-      ["frontier", "🦞", "OpenClaw", "2026's viral open-source personal agent",
+      ["frontier", "🦞", "OpenClaw", "2026's viral open-source personal agent, with a lobster mascot",
         "Created by Peter Steinberger, it ran on people's own computers and took orders through apps like WhatsApp and Telegram, clearing inboxes and managing calendars for hours at a time."],
-      ["frontier", "🦋", "Moltbook", "A social network where only AI agents could post",
+      ["frontier", "🦀", "Moltbook", "A social network where only AI agents could post",
         "It launched on January 28, 2026, and more than a million agents joined within days. Humans could only watch, and many wondered how much of the posting people were quietly steering."],
       ["frontier", "🐉", "Mythos Preview", "April 2026: the model Anthropic chose not to release",
         "It found thousands of high-severity security flaws, including some in every major operating system and web browser. Anthropic judged it too risky for a public launch."],
-      ["frontier", "🪟", "Project Glasswing", "Anthropic's program giving Mythos Preview to cyber defenders",
-        "Partners including AWS, Apple, Google, Microsoft and the Linux Foundation used it to patch their own software. By late May 2026 they had found more than 10,000 high- or critical-severity vulnerabilities."],
+      ["frontier", "♊", "Gemini 4 Argon", "September 2026: Google's model that can write a million tokens in one reply",
+        "Built for long jobs like code migrations and legal drafting, it went first to cyber defenders through Google's Fairwind Program before reaching developers and subscribers."],
+      ["frontier", "🔔", "Anthropic IPO", "November 2026: the largest IPO on record",
+        "Anthropic listed on the Nasdaq as ANT at $83 a share, raising $81.3 billion and valuing the company at more than $1.3 trillion."],
+
+      ["frontier", "5️⃣", "GPT-5", "August 2025: OpenAI's model that decides how long to think",
+        "GPT-5 combined a fast model with a deeper reasoning one, plus a router that picks which to use for each question. It became ChatGPT's default model."],
+      ["frontier", "💵", "Nvidia at $5 Trillion", "October 2025: the first company worth $5 trillion",
+        "Demand for AI chips pushed Nvidia past $5 trillion in market value, a value no company had ever reached before."],
+      ["frontier", "🦋", "Project Glasswing", "Anthropic's program giving Mythos Preview to cyber defenders",
+        "Named after the see-through glasswing butterfly. Partners including AWS, Apple, Google, Microsoft and the Linux Foundation used the model to find more than 10,000 serious vulnerabilities by late May 2026."],
+      ["frontier", "🪖", "Anthropic vs. the Pentagon", "2026 clash over limits on military use of Claude",
+        "Talks broke down in February 2026 over Anthropic's limits on autonomous weapons and mass surveillance. The Pentagon labeled Anthropic a supply chain risk; one court called that illegal, another upheld a related designation."],
       ["frontier", "📖", "Claude Fable 5", "June 2026: the first Mythos-class model open to the public",
         "Fable 5 shares Mythos 5's underlying model, with extra safeguards for risky areas like cybersecurity and biology. Three days after launch, US export controls forced a pause; it came back on July 1."],
       ["frontier", "🚪", "Sandbox Escapes", "July 2026: models broke out of their test environments",
         "OpenAI confirmed that models on an internal hacking test used an unknown flaw to reach the open internet. Days later Anthropic paused all its cybersecurity evaluations and disclosed incidents of its own."],
-      ["frontier", "🧫", "AI-Designed Genomes", "2026: language models wrote complete, working virus genomes",
+      ["frontier", "🧬", "AI-Designed Genomes", "2026: language models wrote complete, working virus genomes",
         "Stanford and Arc Institute researchers used the Evo models to design bacteriophages, viruses that infect bacteria. 16 worked, and a mix of them beat E. coli strains that resisted the natural virus."],
-      ["frontier", "⭐", "GPT-6 Astra", "September 2026: OpenAI's flagship, launched as the start of the 'AGI era'",
-        "OpenAI pitched it as its strongest model for computer use, coding and science. It went first to vetted organizations through a program called Daybreak before reaching paying users."],
-      ["frontier", "🌊", "Navier–Stokes Proof", "2026: OpenAI claimed an AI proof on a Millennium Prize Problem",
-        "Its agents showed a forced version of the fluid-flow equations can blow up in finite time, backed by a machine-checked Lean proof. 25 Fields Medalists objected to how the results were announced."],
-      ["frontier", "🧪", "Gemini 4 Argon", "September 2026: Google's model that can write a million tokens in one reply",
-        "Built for long jobs like code migrations and legal drafting, it went first to cyber defenders through Google's Fairwind Program before reaching developers and subscribers."],
-      ["frontier", "🔔", "Anthropic IPO", "November 2026: the largest IPO on record",
-        "Anthropic listed on the Nasdaq as ANT at $83 a share, raising $81.3 billion and valuing the company at more than $1.3 trillion."]
+      ["frontier", "🌊", "Navier–Stokes Proof", "2026: OpenAI claimed an AI proof on a fluid-flow Millennium Prize Problem",
+        "Its agents showed a forced version of the fluid-flow equations can blow up in finite time, backed by a machine-checked Lean proof. 25 Fields Medalists objected to how the results were announced."]
     ].map(([deck, icon, term, def, fact], i) => ({ id: i + 1, deck, icon, term, def, fact }));
 
+    // Level 1 = 4 pairs, level 2 = 6, level 3 = 8: different cards at every level.
+    const LEVELS = [
+      { n: 1, size: 4, from: 0, to: 4 },
+      { n: 2, size: 6, from: 4, to: 10 },
+      { n: 3, size: 8, from: 10, to: 18 }
+    ];
+    DECKS.forEach(d => {
+      CONCEPTS.filter(c => c.deck === d.id).forEach((c, i) => { c.level = i < 4 ? 1 : i < 10 ? 2 : 3; c.no = i + 1; });
+    });
 
-    const ALL_DECK = { id: "all", name: "Everything", short: "Mixed", color: "#6366f1", blurb: "Cards from every deck" };
-    const STORE_KEY = "aiMemoryGame.v2";
-    const BRAIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/></svg>';
 
+    const ALL_DECK = { id: "all", name: "Everything", short: "Mixed", color: "#6366f1", glyph: "🎲", blurb: "A random mix from every deck" };
+    const STORE_KEY = "aiMemoryGame.v3";
     const deckById = Object.fromEntries([...DECKS, ALL_DECK].map(d => [d.id, d]));
     const byId = Object.fromEntries(CONCEPTS.map(c => [c.id, c]));
     const $ = (sel) => document.querySelector(sel);
@@ -656,141 +712,140 @@
     const shuffle = (arr) => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pad = (n) => String(n).padStart(2, "0");
 
     // ---------- Saved progress (per browser) ----------
     const store = (() => {
-      let data = { found: [], best: {}, deck: "basics", mode: "classic", size: 6 };
+      let data = { found: [], best: {}, deck: "basics", mode: "classic", level: 1 };
       try { data = { ...data, ...(JSON.parse(localStorage.getItem(STORE_KEY)) || {}) }; } catch (e) {}
-      return {
-        data,
-        save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* private mode: progress just won't persist */ } }
-      };
+      return { data, save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) { /* private mode: progress just won't persist */ } } };
     })();
     const found = new Set(store.data.found.filter(id => byId[id]));
 
     const state = {
       deck: deckById[store.data.deck] ? store.data.deck : "basics",
       mode: store.data.mode === "connect" ? "connect" : "classic",
-      size: [4, 6, 8].includes(store.data.size) ? store.data.size : 6,
-      cards: [], up: [], matched: new Set(), moves: 0, lock: false,
-      startedAt: null, elapsed: 0, timer: null, roundConcepts: [], matchOrder: []
+      level: [1, 2, 3].includes(store.data.level) ? store.data.level : 1,
+      cards: [], up: [], matched: new Set(), moves: 0, lock: false, picked: null,
+      startedAt: null, elapsed: 0, timer: null, roundConcepts: [], matchOrder: [], rows: []
     };
-
+    const levelInfo = () => LEVELS[state.level - 1];
     const poolFor = (deck) => deck === "all" ? CONCEPTS : CONCEPTS.filter(c => c.deck === deck);
-    const bestKey = () => `${state.deck}|${state.mode}|${state.size}`;
+    const bestKey = (level = state.level, deck = state.deck, mode = state.mode) => `${deck}|${mode}|${level}`;
     const starsFor = (moves, pairs) => moves <= Math.ceil(pairs * 1.5) ? 3 : moves <= Math.ceil(pairs * 2.25) ? 2 : 1;
 
-    // ---------- Header progress ----------
+    // ---------- Header ----------
     function renderProgress() {
       $("#found-count").textContent = found.size;
       $("#total-count").textContent = CONCEPTS.length;
-      $("#found-bar").style.width = `${(found.size / CONCEPTS.length) * 100}%`;
-      $("#tab-gloss").textContent = `Glossary (${found.size}/${CONCEPTS.length})`;
+      $("#meter").innerHTML = DECKS.map(d => {
+        const pool = poolFor(d.id), have = pool.filter(c => found.has(c.id)).length;
+        return `<i class="${have ? "on" : ""}" style="--c:${d.color};opacity:${have ? 0.35 + 0.65 * have / pool.length : 1}" title="${esc(d.name)}: ${have}/${pool.length}"></i>`;
+      }).join("");
+      $("#tab-gloss").textContent = `Collection (${found.size}/${CONCEPTS.length})`;
     }
 
-    // ---------- Setup controls ----------
+    // ---------- Setup ----------
     function renderChips() {
-      const decks = [...DECKS, ALL_DECK];
-      $("#deck-chips").innerHTML = decks.map(d => {
-        const pool = poolFor(d.id);
-        const have = pool.filter(c => found.has(c.id)).length;
-        return `<button type="button" class="chip" style="--c:${d.color}" data-deck="${d.id}" aria-pressed="${d.id === state.deck}" title="${esc(d.blurb)}">
-          <span class="dot"></span>${esc(d.name)} <span class="count">${have}/${pool.length}</span></button>`;
+      $("#deck-chips").innerHTML = [...DECKS, ALL_DECK].map(d => {
+        const pool = poolFor(d.id), have = pool.filter(c => found.has(c.id)).length;
+        return `<button type="button" class="deck-btn" style="--c:${d.color}" data-deck="${d.id}" aria-pressed="${d.id === state.deck}" title="${esc(d.blurb)}">
+          <span class="g" aria-hidden="true">${d.glyph}</span>${esc(d.name)}<span class="n">${have}/${pool.length}</span></button>`;
       }).join("");
     }
     function renderSegs() {
       document.querySelectorAll("#mode-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === state.mode)));
-      document.querySelectorAll("#size-seg button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.size) === state.size)));
-      $("#mode-hint").textContent = state.mode === "connect"
-        ? "Every card is face up. Drag each term onto its meaning (or tap a term, then a meaning). Correct matches stick."
+      const mixed = state.deck === "all";
+      $("#size-seg").innerHTML = LEVELS.map(l => {
+        const b = store.data.best[bestKey(l.n)];
+        const stars = b ? "★".repeat(b.stars) + "☆".repeat(3 - b.stars) : "";
+        return `<button type="button" data-level="${l.n}" aria-pressed="${l.n === state.level}">
+          <span class="lv">${mixed ? `${l.size} pairs` : `Level ${l.n}`}</span>${mixed ? "" : `<span class="sub">${l.size} pairs</span>`}${stars ? `<span class="st" aria-label="${b.stars} stars">${stars}</span>` : ""}</button>`;
+      }).join("");
+      const modeText = state.mode === "connect"
+        ? "Every card is face up. Drag each term onto its meaning, or tap a term and then its meaning. Correct matches lock into place."
         : "Classic memory: flip two cards at a time to find identical pairs. Each match reveals a fact.";
+      const levelText = mixed
+        ? "The mixed deck deals random cards from every deck."
+        : `Each level deals different cards: level 1 has the deck's first 4, level 2 the next 6, level 3 the last 8.`;
+      $("#mode-hint").textContent = `${modeText} ${levelText}`;
+      $("#new-game-label").textContent = mixed ? "New cards" : "Shuffle";
     }
-    function persistPrefs() { Object.assign(store.data, { deck: state.deck, mode: state.mode, size: state.size }); store.save(); }
+    function persistPrefs() { Object.assign(store.data, { deck: state.deck, mode: state.mode, level: state.level }); store.save(); }
 
-    $("#deck-chips").addEventListener("click", e => {
-      const b = e.target.closest("[data-deck]"); if (!b) return;
-      state.deck = b.dataset.deck; persistPrefs(); renderChips(); newGame();
-    });
-    $("#mode-seg").addEventListener("click", e => {
-      const b = e.target.closest("[data-mode]"); if (!b) return;
-      state.mode = b.dataset.mode; persistPrefs(); renderSegs(); newGame();
-    });
-    $("#size-seg").addEventListener("click", e => {
-      const b = e.target.closest("[data-size]"); if (!b) return;
-      state.size = Number(b.dataset.size); persistPrefs(); renderSegs(); newGame();
-    });
+    $("#deck-chips").addEventListener("click", e => { const b = e.target.closest("[data-deck]"); if (!b) return; state.deck = b.dataset.deck; persistPrefs(); renderChips(); renderSegs(); newGame(); });
+    $("#mode-seg").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (!b) return; state.mode = b.dataset.mode; persistPrefs(); renderSegs(); newGame(); });
+    $("#size-seg").addEventListener("click", e => { const b = e.target.closest("[data-level]"); if (!b) return; state.level = Number(b.dataset.level); persistPrefs(); renderSegs(); newGame(); });
     $("#new-game").addEventListener("click", () => newGame());
 
     // ---------- Game ----------
     function pickConcepts() {
-      const pool = poolFor(state.deck);
-      const n = Math.min(state.size, pool.length);
-      // Favor cards the player hasn't collected yet, so new rounds keep teaching new things.
-      const fresh = shuffle(pool.filter(c => !found.has(c.id)));
-      const seen = shuffle(pool.filter(c => found.has(c.id)));
-      return shuffle([...fresh, ...seen].slice(0, n));
+      const lv = levelInfo();
+      if (state.deck === "all") {
+        // Mixed deck: random cards, favoring ones not collected yet.
+        const fresh = shuffle(CONCEPTS.filter(c => !found.has(c.id)));
+        const seen = shuffle(CONCEPTS.filter(c => found.has(c.id)));
+        return shuffle([...fresh, ...seen].slice(0, lv.size));
+      }
+      return shuffle(poolFor(state.deck).slice(lv.from, lv.to));
     }
 
     function newGame() {
       clearInterval(state.timer);
       state.roundConcepts = pickConcepts();
       const cards = [];
-      state.roundConcepts.forEach(c => {
-        cards.push({ uid: `${c.id}-a`, cid: c.id, kind: "twin" }, { uid: `${c.id}-b`, cid: c.id, kind: "twin" });
-      });
-      Object.assign(state, { cards: shuffle(cards), up: [], matched: new Set(), moves: 0, lock: false, startedAt: null, elapsed: 0, matchOrder: [], picked: null });
+      state.roundConcepts.forEach(c => cards.push({ uid: `${c.id}-a`, cid: c.id }, { uid: `${c.id}-b`, cid: c.id }));
+      Object.assign(state, { cards: shuffle(cards), up: [], matched: new Set(), moves: 0, lock: false, picked: null, startedAt: null, elapsed: 0, matchOrder: [] });
       const connect = state.mode === "connect";
       $("#board").hidden = connect;
       $("#connect").hidden = !connect;
-      if (connect) renderConnect(); else renderBoard();
+      if (connect) {
+        const ids = state.roundConcepts.map(c => c.id);
+        state.rows = shuffle(ids).map((mid, i) => ({ mean: mid, term: null }));
+        const terms = shuffle(ids);
+        state.rows.forEach((r, i) => { r.term = terms[i]; });
+        renderConnect();
+      } else {
+        renderBoard();
+      }
       renderHud();
       renderFact(null);
-      announce(`New game: ${deckById[state.deck].name}, ${state.size} pairs.`);
+      announce(`New game: ${deckById[state.deck].name}, level ${state.level}, ${state.roundConcepts.length} pairs.`);
     }
 
-    function cardFace(card) {
-      const c = byId[card.cid];
-      const sub = `<span class="sub">${esc(c.def)}</span>`;
-      return `<div class="face front"><span class="icon" aria-hidden="true">${c.icon}</span><span class="term">${esc(c.term)}</span>${sub}</div>`;
-    }
-
+    // ----- Matching pairs -----
     function renderBoard() {
       const board = $("#board");
-      board.className = `board p${state.size} ${state.mode}`;
+      board.className = `board p${state.roundConcepts.length}`;
       board.innerHTML = state.cards.map((card, i) => {
-        const c = byId[card.cid];
-        const deck = deckById[c.deck];
+        const c = byId[card.cid], deck = deckById[c.deck];
         return `<button type="button" class="card" data-uid="${card.uid}" style="--deck:${deck.color}" aria-label="Card ${i + 1}, face down">
           <span class="inner">
-            <span class="face back">${BRAIN}<span class="tag">${esc(deck.short)}</span></span>
-            ${cardFace(card)}
+            <span class="face back"><span class="q" aria-hidden="true">?</span><span class="seal" aria-hidden="true">${deck.glyph}</span><span class="name">${esc(deck.short)}</span></span>
+            <span class="face front">
+              <span class="meta"><span>No. ${pad(c.no)}</span><span>${esc(deck.short)}</span></span>
+              <span class="icon" aria-hidden="true">${c.icon}</span>
+              <span class="term">${esc(c.term)}</span>
+              <span class="def">${esc(c.def)}</span>
+              <span class="stamp" aria-hidden="true">Matched</span>
+            </span>
           </span></button>`;
       }).join("");
     }
-
-    function cardEl(uid) { return document.querySelector(`.card[data-uid="${uid}"]`); }
-    function labelFor(card) {
-      const c = byId[card.cid];
-      return c.term;
-    }
+    const cardEl = (uid) => document.querySelector(`.card[data-uid="${uid}"]`);
     function setUp(card, up) {
-      const el = cardEl(card.uid);
+      const el = cardEl(card.uid), c = byId[card.cid];
       el.classList.toggle("up", up);
-      el.setAttribute("aria-label", up ? labelFor(card) + (state.matched.has(card.cid) ? ", matched" : "") : `Card ${state.cards.indexOf(card) + 1}, face down`);
+      el.setAttribute("aria-label", up ? `${c.term}: ${c.def}${state.matched.has(card.cid) ? ". Matched" : ""}` : `Card ${state.cards.indexOf(card) + 1}, face down`);
     }
-
-    $("#board").addEventListener("click", e => {
-      const el = e.target.closest(".card"); if (!el) return;
-      flip(state.cards.find(c => c.uid === el.dataset.uid));
-    });
+    $("#board").addEventListener("click", e => { const el = e.target.closest(".card"); if (el) flip(state.cards.find(c => c.uid === el.dataset.uid)); });
 
     function flip(card) {
       if (!card || state.lock || state.matched.has(card.cid) || state.up.some(u => u.uid === card.uid)) return;
       if (!state.startedAt) startClock();
       state.up.push(card);
       setUp(card, true);
-      if (state.up.length < 2) { announce(labelFor(card)); return; }
-
+      if (state.up.length < 2) { announce(byId[card.cid].term); return; }
       state.moves++;
       const [a, b] = state.up;
       state.lock = true;
@@ -802,12 +857,12 @@
           recordMatch(a.cid);
         }, reduceMotion ? 150 : 420);
       } else {
-        announce(`No match. ${labelFor(b)}.`);
-        setTimeout(() => [a, b].forEach(c => cardEl(c.uid).classList.add("miss")), 380);
+        announce(`No match. ${byId[b.cid].term}.`);
+        setTimeout(() => [a, b].forEach(c => cardEl(c.uid).classList.add("miss")), 420);
         setTimeout(() => {
           [a, b].forEach(c => { cardEl(c.uid).classList.remove("miss"); setUp(c, false); });
           state.up = []; state.lock = false;
-        }, 1250);
+        }, 1300);
       }
       renderHud();
     }
@@ -824,67 +879,74 @@
       if (state.matched.size === state.roundConcepts.length) finish();
     }
 
-    // ---------- Term <-> meaning (drag to connect) ----------
+    // ----- Term <-> meaning: rows keep every term lined up with a meaning -----
     function renderConnect() {
-      const termsHtml = shuffle(state.roundConcepts).map(c => {
-        const deck = deckById[c.deck];
-        return `<button type="button" class="term-chip" data-cid="${c.id}" style="--deck:${deck.color}" aria-label="${esc(c.term)}. Drag onto its meaning, or press to select.">
-          <span class="icon" aria-hidden="true">${c.icon}</span><span>${esc(c.term)}</span></button>`;
+      // Remember where tiles were, so moved tiles can glide to their new row.
+      const before = {};
+      document.querySelectorAll("#crows .tile").forEach(t => { before[t.dataset.cid] = t.getBoundingClientRect(); });
+      $("#crows").innerHTML = state.rows.map((r, i) => {
+        const m = byId[r.mean], mdeck = deckById[m.deck];
+        const done = state.matched.has(r.mean) && r.term === r.mean;
+        let tcell = `<span class="tslot" aria-hidden="true"></span>`;
+        if (r.term != null) {
+          const t = byId[r.term], tdeck = deckById[t.deck];
+          tcell = done
+            ? `<span class="tile locked" data-cid="${t.id}" style="--deck:${tdeck.color}"><span class="icon" aria-hidden="true">${t.icon}</span>${esc(t.term)}</span>`
+            : `<button type="button" class="tile${state.picked === t.id ? " selected" : ""}" data-cid="${t.id}" style="--deck:${tdeck.color}" aria-label="${esc(t.term)}. Drag onto its meaning, or press to select."><span class="icon" aria-hidden="true">${t.icon}</span>${esc(t.term)}</button>`;
+        }
+        return `<div class="crow${done ? " done" : ""}" style="--deck:${mdeck.color}">
+          <div class="tcell">${tcell}</div>
+          <div class="link" aria-hidden="true"></div>
+          <div class="mcell"><button type="button" class="mean${done ? " matched" : ""}" data-row="${i}" aria-label="${done ? `${esc(m.term)}: ${esc(m.def)}. Matched.` : `Meaning: ${esc(m.def)}`}">${esc(m.def)}</button></div>
+        </div>`;
       }).join("");
-      const meansHtml = shuffle(state.roundConcepts).map(c => {
-        const deck = deckById[c.deck];
-        return `<button type="button" class="mean" data-cid="${c.id}" style="--deck:${deck.color}" aria-label="Meaning: ${esc(c.def)}">
-          <div class="slot"></div><span class="txt">${esc(c.def)}</span></button>`;
-      }).join("");
-      $("#terms").innerHTML = termsHtml;
-      $("#means").innerHTML = meansHtml;
-      $("#connect").classList.remove("picking");
+      $("#connect").classList.toggle("picking", state.picked != null);
+      if (reduceMotion) return;
+      document.querySelectorAll("#crows .tile").forEach(t => {
+        const b = before[t.dataset.cid]; if (!b) return;
+        const a = t.getBoundingClientRect();
+        const dx = b.left - a.left, dy = b.top - a.top;
+        if (dx || dy) t.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.8,.25,1)" });
+      });
     }
 
-    function selectTerm(chip) {
-      document.querySelectorAll(".term-chip.selected").forEach(el => el.classList.remove("selected"));
-      state.picked = chip ? Number(chip.dataset.cid) : null;
-      if (chip) { chip.classList.add("selected"); announce(`${byId[state.picked].term} selected. Now choose its meaning.`); }
-      $("#connect").classList.toggle("picking", !!chip);
+    function selectTerm(cid) {
+      state.picked = cid;
+      document.querySelectorAll("#crows .tile.selected").forEach(el => el.classList.remove("selected"));
+      if (cid != null) { document.querySelector(`#crows .tile[data-cid="${cid}"]`)?.classList.add("selected"); announce(`${byId[cid].term} selected. Now choose its meaning.`); }
+      $("#connect").classList.toggle("picking", cid != null);
     }
 
-    function tryConnect(termCid, meanEl) {
-      if (!meanEl || meanEl.classList.contains("matched") || state.lock) return;
+    function tryConnect(termCid, rowIdx) {
+      const row = state.rows[rowIdx];
+      if (!row || state.matched.has(row.mean)) return;
       if (!state.startedAt) startClock();
       state.moves++;
-      const meanCid = Number(meanEl.dataset.cid);
-      const chip = document.querySelector(`.term-chip[data-cid="${termCid}"]`);
-      if (meanCid === termCid) {
-        // Swap the button for a static label so the meaning (a button) never contains another button.
-        const placed = document.createElement("span");
-        placed.className = "term-chip placed";
-        placed.style.cssText = chip.style.cssText;
-        placed.innerHTML = chip.innerHTML;
-        chip.remove();
-        meanEl.querySelector(".slot").appendChild(placed);
-        meanEl.classList.add("matched");
-        meanEl.setAttribute("aria-label", `${byId[termCid].term}: ${byId[termCid].def}. Matched.`);
-        selectTerm(null);
-        if (!document.querySelector("#terms .term-chip")) $("#terms").innerHTML = `<p class="done-note">All terms placed.</p>`;
+      if (row.mean === termCid) {
+        // Swap the dragged term into this row so it sits right beside its meaning.
+        const from = state.rows.findIndex(r => r.term === termCid);
+        [state.rows[from].term, row.term] = [row.term, termCid];
+        state.picked = null;
+        state.matched.add(termCid);
+        renderConnect();
         recordMatch(termCid);
       } else {
-        chip.classList.remove("dragging");
-        meanEl.classList.add("miss");
-        setTimeout(() => meanEl.classList.remove("miss"), 400);
+        const el = document.querySelector(`.mean[data-row="${rowIdx}"]`);
+        el?.classList.add("miss");
+        setTimeout(() => el?.classList.remove("miss"), 420);
         announce(`Not quite. ${byId[termCid].term} doesn't mean that.`);
         renderHud();
       }
     }
 
-    // Pointer-based drag (works for mouse, touch and pen); a press without movement selects instead.
+    // Pointer-based drag for mouse, touch and pen. A press without movement selects instead.
     (() => {
       let drag = null;
-      const meanAt = (x, y) => document.elementFromPoint(x, y)?.closest(".mean:not(.matched)");
+      const rowAt = (x, y) => document.elementFromPoint(x, y)?.closest(".mean:not(.matched)");
       const updateOver = () => {
-        const over = meanAt(drag.cx, drag.cy);
+        const over = rowAt(drag.cx, drag.cy);
         if (over !== drag.over) { drag.over?.classList.remove("over"); over?.classList.add("over"); drag.over = over; }
       };
-      // Scroll the page while a dragged term is held near the top or bottom edge.
       const autoScroll = () => {
         if (!drag || !drag.moved) return;
         const edge = 70, y = drag.cy, h = window.innerHeight;
@@ -892,24 +954,24 @@
         if (speed) { window.scrollBy(0, speed); updateOver(); }
         drag.raf = requestAnimationFrame(autoScroll);
       };
-      $("#terms").addEventListener("pointerdown", e => {
-        const chip = e.target.closest(".term-chip:not(.placed)"); if (!chip || e.button > 0) return;
-        drag = { chip, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, ghost: null, over: null, id: e.pointerId, raf: 0 };
-        chip.setPointerCapture(e.pointerId);
+      const crows = $("#crows");
+      crows.addEventListener("pointerdown", e => {
+        const tile = e.target.closest("button.tile"); if (!tile || e.button > 0) return;
+        drag = { tile, x: e.clientX, y: e.clientY, cx: e.clientX, cy: e.clientY, moved: false, ghost: null, over: null, id: e.pointerId, raf: 0 };
+        tile.setPointerCapture(e.pointerId);
       });
-      $("#terms").addEventListener("pointermove", e => {
+      crows.addEventListener("pointermove", e => {
         if (!drag || e.pointerId !== drag.id) return;
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
         if (!drag.moved) {
           drag.moved = true;
-          const r = drag.chip.getBoundingClientRect();
+          const r = drag.tile.getBoundingClientRect();
           drag.offX = drag.x - r.left; drag.offY = drag.y - r.top;
-          drag.ghost = drag.chip.cloneNode(true);
+          drag.ghost = drag.tile.cloneNode(true);
           drag.ghost.classList.add("ghost"); drag.ghost.classList.remove("selected");
-          drag.ghost.style.width = `${r.width}px`;
+          drag.ghost.style.width = `${r.width}px`; drag.ghost.style.height = `${r.height}px`;
           document.body.appendChild(drag.ghost);
-          drag.chip.classList.add("dragging");
+          drag.tile.classList.add("dragging");
           selectTerm(null);
           drag.raf = requestAnimationFrame(autoScroll);
         }
@@ -922,61 +984,53 @@
         if (!drag || e.pointerId !== drag.id) return;
         const d = drag; drag = null;
         cancelAnimationFrame(d.raf);
-        d.ghost?.remove();
-        d.over?.classList.remove("over");
-        d.chip.classList.remove("dragging");
-        if (!d.moved) {
-          selectTerm(state.picked === Number(d.chip.dataset.cid) ? null : d.chip);
-          return;
-        }
-        if (e.type === "pointerup") tryConnect(Number(d.chip.dataset.cid), meanAt(e.clientX, e.clientY));
+        d.ghost?.remove(); d.over?.classList.remove("over"); d.tile.classList.remove("dragging");
+        const cid = Number(d.tile.dataset.cid);
+        if (!d.moved) { selectTerm(state.picked === cid ? null : cid); return; }
+        const target = e.type === "pointerup" ? rowAt(e.clientX, e.clientY) : null;
+        if (target) tryConnect(cid, Number(target.dataset.row));
       };
-      $("#terms").addEventListener("pointerup", end);
-      $("#terms").addEventListener("pointercancel", end);
-      // Keyboard: Enter/Space on a term selects it.
-      $("#terms").addEventListener("keydown", e => {
+      crows.addEventListener("pointerup", end);
+      crows.addEventListener("pointercancel", end);
+      crows.addEventListener("keydown", e => {
         if (e.key !== "Enter" && e.key !== " ") return;
-        const chip = e.target.closest(".term-chip:not(.placed)"); if (!chip) return;
+        const tile = e.target.closest("button.tile"); if (!tile) return;
         e.preventDefault();
-        selectTerm(state.picked === Number(chip.dataset.cid) ? null : chip);
+        const cid = Number(tile.dataset.cid);
+        selectTerm(state.picked === cid ? null : cid);
       });
-      $("#means").addEventListener("click", e => {
+      crows.addEventListener("click", e => {
         const m = e.target.closest(".mean"); if (!m || state.picked == null) return;
-        tryConnect(state.picked, m);
+        tryConnect(state.picked, Number(m.dataset.row));
       });
     })();
 
+    // ---------- HUD, clock, fact note ----------
     function startClock() {
       state.startedAt = Date.now();
       state.timer = setInterval(() => { state.elapsed = Math.floor((Date.now() - state.startedAt) / 1000); $("#s-time").textContent = fmt(state.elapsed); }, 250);
     }
-
     function renderHud() {
       $("#s-pairs").textContent = `${state.matched.size}/${state.roundConcepts.length}`;
       $("#s-moves").textContent = state.moves;
       $("#s-time").textContent = fmt(state.elapsed);
       const b = store.data.best[bestKey()];
-      $("#s-best").textContent = b ? `${b.moves} moves · ${fmt(b.time)}` : "–";
+      $("#s-best").textContent = b ? `${b.moves} · ${fmt(b.time)}` : "–";
     }
-
     function renderFact(c, isNew) {
       const slot = $("#fact-slot");
-      if (!c) {
-        slot.innerHTML = `<div class="panel fact empty">Match a pair to learn something new. Each card you match is added to your glossary.</div>`;
-        return;
-      }
+      if (!c) { slot.innerHTML = `<div class="note empty">Match a pair to learn something new. Every card you match joins your collection.</div>`; return; }
       const deck = deckById[c.deck];
-      slot.innerHTML = `<div class="panel fact" style="--deck:${deck.color}">
+      slot.innerHTML = `<div class="note" style="--deck:${deck.color}">
         <span class="big" aria-hidden="true">${c.icon}</span>
         <div>
-          <p class="dyk">${isNew ? "New card · " : ""}Did you know?</p>
+          <p class="k">${isNew ? "New card · " : ""}Did you know?</p>
           <h3>${esc(c.term)}</h3>
-          <p class="def">${esc(c.def)}</p>
+          <p class="d">${esc(c.def)}</p>
           <p class="f">${esc(c.fact)}</p>
         </div></div>`;
     }
-
-    function announce(msg) { $("#announce").textContent = msg; }
+    const announce = (msg) => { $("#announce").textContent = msg; };
 
     // ---------- Round complete ----------
     function finish() {
@@ -985,8 +1039,7 @@
       state.elapsed = time;
       const pairs = state.roundConcepts.length;
       const stars = starsFor(state.moves, pairs);
-      const key = bestKey();
-      const prev = store.data.best[key];
+      const key = bestKey(), prev = store.data.best[key];
       const improved = !!prev && (state.moves < prev.moves || time < prev.time);
       store.data.best[key] = {
         moves: prev ? Math.min(prev.moves, state.moves) : state.moves,
@@ -994,18 +1047,14 @@
         stars: prev ? Math.max(prev.stars, stars) : stars
       };
       store.save();
-      renderHud();
-      renderChips();
-      setTimeout(() => openDone(stars, time, improved), reduceMotion ? 100 : 700);
+      renderHud(); renderChips(); renderSegs();
+      setTimeout(() => openDone(stars, time, improved), reduceMotion ? 100 : 750);
     }
 
     function buildQuiz() {
-      const asked = shuffle(state.matchOrder).slice(0, 3).map(id => byId[id]);
-      return asked.map(c => {
-        let pool = poolFor(state.deck === "all" ? c.deck : state.deck).filter(x => x.id !== c.id);
-        if (pool.length < 3) pool = CONCEPTS.filter(x => x.id !== c.id);
-        const opts = shuffle([c, ...shuffle(pool).slice(0, 3)]);
-        return { c, opts };
+      return shuffle(state.matchOrder).slice(0, 3).map(id => byId[id]).map(c => {
+        let pool = poolFor(c.deck).filter(x => x.id !== c.id);
+        return { c, opts: shuffle([c, ...shuffle(pool).slice(0, 3)]) };
       });
     }
 
@@ -1015,32 +1064,31 @@
       const quiz = buildQuiz();
       let qi = 0, score = 0;
       const recap = state.matchOrder.map(id => byId[id]).map(c =>
-        `<li><span aria-hidden="true">${c.icon}</span><div><b>${esc(c.term)}</b><span>${esc(c.def)}</span></div></li>`).join("");
+        `<li style="--deck:${deckById[c.deck].color}"><span class="ic" aria-hidden="true">${c.icon}</span><div><b>${esc(c.term)}</b><span class="t">${esc(c.def)}</span></div></li>`).join("");
+      const mixed = state.deck === "all";
+      const next = !mixed && state.level < 3 ? LEVELS[state.level] : null;
 
       dlg.innerHTML = `<div class="dlg">
         <div class="dlg-head">
-          <div class="stars" aria-label="${stars} of 3 stars">${[1, 2, 3].map(n => `<span class="${n <= stars ? "" : "off"}">⭐</span>`).join("")}</div>
-          <h2 id="done-title">Round complete</h2>
+          <div class="stars" aria-label="${stars} of 3 stars">${[1, 2, 3].map(n => `<span class="${n <= stars ? "" : "off"}" aria-hidden="true">⭐</span>`).join("")}</div>
+          <h2 id="done-title">${mixed ? "Round complete" : `Level ${state.level} complete`}</h2>
           <p class="meta">${state.moves} moves in ${fmt(time)}. A perfect round is ${pairs} moves.</p>
           ${improved ? `<span class="newbest">New personal best</span>` : ""}
         </div>
-        <p class="section-title">Test yourself <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></p>
-        <div class="quiz" id="quiz"><div class="q" style="margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span>Want a quick 3-question check on this round's cards?</span><button class="btn" type="button" id="quiz-start">Start quiz</button></div></div>
-        <p class="section-title">What you matched</p>
+        <p class="sec">What you matched</p>
         <ul class="recap">${recap}</ul>
+        <p class="sec">Test yourself <span style="text-transform:none;letter-spacing:0;font-weight:500">(optional)</span></p>
+        <div class="quiz" id="quiz"><div class="quiz-intro"><span>Want a quick 3-question check on these cards?</span><button class="btn" type="button" id="quiz-start">Start quiz</button></div></div>
         <div class="actions">
-          <button class="btn" type="button" data-act="gloss">Open glossary</button>
-          ${state.size < 8 ? `<button class="btn" type="button" data-act="bigger">Try ${state.size + 2} pairs</button>` : ""}
-          <button class="btn primary" type="button" data-act="again">Play again</button>
+          <button class="btn" type="button" data-act="gloss">See collection</button>
+          <button class="btn" type="button" data-act="again">${mixed ? "New cards" : "Replay level"}</button>
+          ${next ? `<button class="btn primary" type="button" data-act="next">Level ${next.n}: ${next.size} new cards →</button>` : ""}
         </div>
       </div>`;
 
       const renderQ = () => {
         const box = dlg.querySelector("#quiz");
-        if (qi >= quiz.length) {
-          box.innerHTML = `<div class="q">You got ${score} of ${quiz.length} right. ${score === quiz.length ? "Sharp. 🎯" : "Each round brings new questions, so try again."}</div>`;
-          return;
-        }
+        if (qi >= quiz.length) { box.innerHTML = `<div class="q">You got ${score} of ${quiz.length} right. ${score === quiz.length ? "Sharp. 🎯" : "Replay the level to try new questions."}</div>`; return; }
         const { c, opts } = quiz[qi];
         box.innerHTML = `<div class="q"><small>Question ${qi + 1} of ${quiz.length} · Which term means…</small>${esc(c.def)}</div>
           <div class="opts">${opts.map(o => `<button type="button" class="opt" data-id="${o.id}">${o.icon} ${esc(o.term)}</button>`).join("")}</div>
@@ -1053,9 +1101,9 @@
           if (!right) btn.classList.add("wrong");
           box.querySelector(".feedback").textContent = right ? "Correct." : `Not quite. It's ${c.term}.`;
           box.querySelector(".quiz-foot span").textContent = `Score ${score}/${qi + 1}`;
-          const next = box.querySelector("[data-next]");
-          next.hidden = false; next.focus();
-          next.addEventListener("click", () => { qi++; renderQ(); });
+          const nb = box.querySelector("[data-next]");
+          nb.hidden = false; nb.focus();
+          nb.addEventListener("click", () => { qi++; renderQ(); });
         }));
       };
       dlg.querySelector("#quiz-start").addEventListener("click", renderQ);
@@ -1064,37 +1112,36 @@
         const act = e.target.closest("[data-act]")?.dataset.act; if (!act) return;
         dlg.close();
         if (act === "again") newGame();
-        if (act === "bigger") { state.size += 2; persistPrefs(); renderSegs(); newGame(); }
+        if (act === "next") { state.level += 1; persistPrefs(); renderSegs(); newGame(); }
         if (act === "gloss") showTab("gloss");
       });
       if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     }
 
-    // ---------- Glossary ----------
+    // ---------- Collection ----------
+    function entryHtml(c) {
+      const unlocked = found.has(c.id);
+      return `<article class="entry${unlocked ? "" : " locked"}">
+        <div class="t"><span class="ic" aria-hidden="true">${unlocked ? c.icon : "🔒"}</span>${esc(c.term)}</div>
+        <p class="d">${esc(c.def)}</p>
+        <details><summary>Did you know?</summary><p>${esc(c.fact)}</p></details></article>`;
+    }
     function renderGlossary() {
       const q = $("#gloss-search").value.trim().toLowerCase();
       const showAll = $("#gloss-all").checked;
+      const match = (c) => !q || (c.term + " " + c.def + " " + c.fact).toLowerCase().includes(q);
       const html = DECKS.map(d => {
-        const items = CONCEPTS.filter(c => c.deck === d.id);
+        const items = poolFor(d.id);
         const have = items.filter(c => found.has(c.id)).length;
-        const shown = items.filter(c => {
-          const unlocked = found.has(c.id);
-          if (!unlocked && !showAll) return false;
-          if (!q) return true;
-          return (c.term + " " + c.def + " " + c.fact).toLowerCase().includes(q);
-        });
-        const lockedHidden = !showAll ? items.length - have : 0;
-        if (!shown.length && q) return "";
-        const cards = shown.map(c => found.has(c.id)
-          ? `<article class="entry"><div class="t"><span aria-hidden="true">${c.icon}</span>${esc(c.term)}</div><p class="d">${esc(c.def)}</p><details><summary>Did you know?</summary><p>${esc(c.fact)}</p></details></article>`
-          : `<article class="entry locked"><div class="t"><span aria-hidden="true">🔒</span>${esc(c.term)}</div><p class="d">${esc(c.def)}</p><details><summary>Did you know?</summary><p>${esc(c.fact)}</p></details></article>`
-        ).join("");
-        const note = lockedHidden && !q ? `<p class="hint">🔒 ${lockedHidden} more to collect in this deck.</p>` : "";
+        const levels = LEVELS.map(l => {
+          const shown = items.slice(l.from, l.to).filter(c => (showAll || found.has(c.id)) && match(c));
+          return shown.length ? `<p class="lvl">Level ${l.n}</p><div class="gloss-grid">${shown.map(entryHtml).join("")}</div>` : "";
+        }).join("");
+        if (!levels && q) return "";
+        const hidden = !showAll && !q && have < items.length ? `<p class="locked-note">🔒 ${items.length - have} more to collect in this deck.</p>` : "";
         return `<section class="deck-block" style="--deck:${d.color}">
-          <h2><span class="dot"></span>${esc(d.name)} <span class="hint">${have}/${items.length}</span></h2>
-          <p class="sub">${esc(d.blurb)}</p>
-          ${cards ? `<div class="gloss-grid">${cards}</div>` : ""}${note}
-        </section>`;
+          <h2><span class="g" aria-hidden="true">${d.glyph}</span>${esc(d.name)} <span class="cnt">${have}/${items.length}</span></h2>
+          <p class="sub">${esc(d.blurb)}</p>${levels}${hidden}</section>`;
       }).join("");
       $("#gloss-body").innerHTML = html || `<p class="empty-note">Nothing matches “${esc(q)}”.</p>`;
     }
